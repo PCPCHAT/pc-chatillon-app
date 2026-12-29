@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
 <title>Protection Civile Châtillon</title>
 <style>
   :root {
@@ -51,8 +52,9 @@
     border:0; border-radius:50%; background:#fff;
     box-shadow:0 2px 8px rgba(0,0,0,0.3);
     display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
   }
-  .logo-svg { display:block; width:100%; height:100%; }
+  header #retour img { display:block; width:100%; height:100%; border-radius:50%; object-fit:contain; }
   .header-title { flex:1; min-width:0; }
   .header-title strong { display:block; font-size:15px; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .header-title small { display:block; font-size:11px; color:var(--gris); }
@@ -72,21 +74,23 @@
     box-shadow:0 0 8px rgba(255,77,90,0.7);
   }
   .profil-pill {
-    display:flex; align-items:center; gap:6px;
-    padding:4px 10px 4px 5px;
+    display:flex; align-items:center; gap:8px;
+    padding:4px 14px 4px 6px;
     border-radius:999px; border:1px solid var(--glass-border);
     background:var(--glass);
+    width:auto; flex:none; cursor:pointer;
   }
   .profil-avatar {
-    width:26px; height:26px; border-radius:50%;
+    width:28px; height:28px; flex:none; border-radius:50%;
     background:var(--orange); color:#fff;
     font-size:11px; font-weight:800;
     display:flex; align-items:center; justify-content:center;
   }
-  .profil-nom { font-size:12px; font-weight:700; max-width:74px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .profil-nom { font-size:13px; font-weight:700; white-space:nowrap; }
   .profil-role {
+    display:inline-block;
     font-size:9px; font-weight:800; text-transform:uppercase;
-    padding:2px 6px; border-radius:999px;
+    padding:2px 7px; border-radius:999px;
     background:rgba(34,197,94,0.22); color:#6ee7b7;
   }
   .profil-role.admin { background:rgba(242,107,29,0.28); color:#ffb085; }
@@ -139,6 +143,44 @@
   .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; background:var(--vert); }
   .dot.orange { background:var(--orange); }
   .dot.rouge { background:var(--rouge); }
+
+  /* Tuiles carrées pour Inventaires & Lots */
+  .grille-lots { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+  .tuile-lot {
+    aspect-ratio:1 / 1;
+    background:var(--glass);
+    border:1.5px solid var(--glass-border);
+    border-radius:18px;
+    padding:14px 12px;
+    display:flex; flex-direction:column; justify-content:space-between; align-items:center;
+    text-align:center; color:#fff;
+    transition:transform .08s ease, background .15s ease;
+  }
+  .tuile-lot:active { transform:scale(0.97); background:var(--glass-strong); }
+  .tuile-lot.complet {
+    border:2px solid var(--vert);
+    background:var(--vert-soft);
+    box-shadow:0 0 14px rgba(34,197,94,0.24);
+  }
+  .tuile-lot.manquant {
+    border:2px solid var(--orange);
+    background:var(--orange-soft);
+    box-shadow:0 0 14px rgba(242,107,29,0.22);
+  }
+  .tuile-lot .lot-ico { font-size:26px; line-height:1; }
+  .tuile-lot .lot-nom { font-size:15px; font-weight:800; line-height:1.2; }
+  .tuile-lot .lot-etat { font-size:11px; font-weight:700; color:var(--gris); }
+  .tuile-lot.complet .lot-etat { color:#6ee7b7; }
+  .tuile-lot.manquant .lot-etat { color:#ffb085; }
+  .tuile-lot .lot-ref {
+    font-size:11px; font-weight:700;
+    padding:3px 9px; border-radius:999px;
+    background:rgba(255,255,255,0.12); color:#e2ecff;
+  }
+  .tuile-lot button.btn-reassort {
+    margin:4px 0 0; padding:6px 8px; font-size:11px; border-radius:9px;
+    background:var(--orange); color:#fff; width:100%;
+  }
 
   /* Cartes véhicules horizontales */
   .veh-card {
@@ -194,6 +236,7 @@
     background:rgba(255,255,255,0.12); color:#e2ecff;
   }
   .chip.alerte-chip { background:var(--orange-soft); color:#ffb085; border:1px solid rgba(242,107,29,0.45); }
+  .chip.ok-chip { background:var(--vert-soft); color:#6ee7b7; border:1px solid rgba(34,197,94,0.45); }
   .trajet-right { flex:none; text-align:right; padding-left:10px; border-left:1px solid var(--glass-border); min-width:78px; }
   .trajet-km { font-size:18px; font-weight:800; line-height:1.1; }
   .trajet-km-unit { font-size:10px; color:var(--gris); text-transform:uppercase; }
@@ -262,6 +305,7 @@
   }
   button:active { transform:scale(0.98); }
   button.second { background:var(--glass); color:#fff; border:1px solid var(--glass-border); }
+  button.cloturer { background:var(--vert); color:#fff; }
   button.incident { background:var(--orange); box-shadow:0 4px 14px rgba(242,107,29,0.35); }
   button:disabled { opacity:.5; cursor:default; }
 
@@ -328,7 +372,8 @@
 
   /* Login */
   .login-card { margin-top:26px; text-align:center; padding:28px 18px; }
-  .login-logo { width:84px; height:84px; margin:0 auto 12px; }
+  .login-logo { width:88px; height:88px; margin:0 auto 12px; border-radius:50%; background:#fff; padding:4px; box-shadow:0 4px 16px rgba(0,0,0,0.3); }
+  .login-logo img { width:100%; height:100%; border-radius:50%; object-fit:contain; display:block; }
   .login-card label { text-align:left; }
 
   /* Barre de navigation basse */
@@ -381,8 +426,8 @@
 </head>
 <body>
 <header id="entete">
-   <button type="button" id="retour" aria-label="Accueil">
-    <img src="icon.png" alt="Protection Civile" style="width:100%; height:100%; border-radius:50%; object-fit:contain;">
+  <button type="button" id="retour" aria-label="Accueil">
+    <img src="icon.png" alt="Protection Civile">
   </button>
   <button type="button" id="precedent" hidden>←</button>
   <div class="header-title">
@@ -411,16 +456,12 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(function () {});
 }
 
-function creerLogoSVG() {
+function creerLogo() {
   var wrap = el('div', undefined, 'login-logo');
-  wrap.innerHTML = '<svg class="logo-svg" viewBox="0 0 100 100" aria-label="Protection Civile">' +
-    '<circle cx="50" cy="50" r="48" fill="#0b3d6e"/>' +
-    '<circle cx="50" cy="50" r="42" fill="#ffffff"/>' +
-    '<polygon points="50,15 84,74 16,74" fill="#e65100"/>' +
-    '<polygon points="50,24 76,69 24,69" fill="#ffffff"/>' +
-    '<rect x="44" y="39" width="12" height="25" rx="2" fill="#0b3d6e"/>' +
-    '<rect x="37.5" y="45.5" width="25" height="12" rx="2" fill="#0b3d6e"/>' +
-    '</svg>';
+  var img = el('img');
+  img.src = 'icon.png';
+  img.alt = 'Protection Civile';
+  wrap.appendChild(img);
   return wrap;
 }
 
@@ -469,15 +510,6 @@ function champ(parent, libelle, type, valeur) {
   i.value = valeur || '';
   l.appendChild(i); parent.appendChild(l);
   return i;
-}
-function liste(parent, libelle, choix, valeur, invite) {
-  var l = el('label', libelle), s = el('select');
-  [''].concat(choix).forEach(function (n) {
-    var o = el('option', n || invite); o.value = n; s.appendChild(o);
-  });
-  s.value = choix.indexOf(valeur) < 0 ? '' : valeur;
-  l.appendChild(s); parent.appendChild(l);
-  return s;
 }
 function bouton(parent, texte, action, classe) {
   var b = el('button', texte, classe); b.type = 'button'; b.onclick = action; parent.appendChild(b); return b;
@@ -556,6 +588,9 @@ function alertes(type) {
 function entretiensUrgents() {
   if (!etat.moi.admin) return [];
   return (etat.entretiens || []).filter(function (e) { return e.statut === 'a_faire' && e.alerte !== 'ok'; });
+}
+function incidentsOuverts() {
+  return (etat.incidents || []).filter(function (i) { return i.statut !== 'Clôturé'; });
 }
 function totalAlertes() {
   return alertes().length + entretiensUrgents().length;
@@ -642,7 +677,7 @@ function dessiner() {
 function connexion() {
   var c = el('div', undefined, 'carte login-card');
   zone.appendChild(c);
-  c.appendChild(creerLogoSVG());
+  c.appendChild(creerLogo());
   c.appendChild(el('h2', 'Protection Civile'));
   c.appendChild(el('p', 'Antenne de Châtillon', 'gris'));
   var id = champ(c, 'Identifiant', 'texte'), mdp = champ(c, 'Mot de passe', 'texte');
@@ -657,7 +692,7 @@ function connexion() {
   mdp.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
 }
 
-/* ACCUEIL : grille de tuiles inspirée de tes captures */
+/* ACCUEIL */
 function accueil() {
   var grille = el('div', undefined, 'tuiles');
   zone.appendChild(grille);
@@ -665,7 +700,7 @@ function accueil() {
   var incomplets = (etat.lots || []).filter(function (l) { return l.dernier && l.dernier.etat === 'Manquant'; }).length;
   var nbAno = (etat.anomalies || []).length;
   var nbEnt = entretiensUrgents().length;
-  var nbInc = (etat.incidents || []).length;
+  var nbInc = incidentsOuverts().length;
   var alElec = alertes('electronique');
   var alKit = alertes('kit');
   var pElec = alElec.some(function (a) { return a.c.statut === 'perime'; });
@@ -679,7 +714,7 @@ function accueil() {
     ['kit', '🧰', 'Kits', alKit.length ? alKit.length + ' alerte(s)' : 'SNV, AERV, RBR...', alKit.length ? (pKit ? 'bord-rouge' : 'bord-orange') : '', alKit.length ? (pKit ? 'rouge' : 'orange') : ''],
     ['entretien', '🔧', 'Entretien', nbEnt ? nbEnt + ' échéance(s)' : 'Carnet suivi', nbEnt ? 'bord-orange' : '', nbEnt ? 'orange' : ''],
     ['historique', '📒', 'Trajets', 'Historique', '', ''],
-    ['listeIncidents', '🗂️', 'Suivi incidents', nbInc + ' déclaré(s)', nbInc ? 'bord-orange' : '', nbInc ? 'orange' : '']
+    ['listeIncidents', '🗂️', 'Suivi incidents', nbInc ? nbInc + ' ouvert(s)' : 'Aucun ouvert', nbInc ? 'bord-orange' : '', nbInc ? 'orange' : '']
   ];
 
   tuiles.forEach(function (t) {
@@ -702,7 +737,7 @@ function accueil() {
   bouton(zone, '↻ Actualiser les données', function () { envoyer('lire', {}, null, this); }, 'second');
 }
 
-/* PAGE ALERTES (ouverte via la cloche) */
+/* PAGE ALERTES (cloche) */
 function vueAlertes() {
   var al = alertes();
   var ent = entretiensUrgents();
@@ -752,7 +787,7 @@ function vueProfil() {
   bouton(c, 'Se déconnecter', deconnecter, 'incident');
 }
 
-/* VÉHICULES : cartes horizontales inspirées du modèle */
+/* VÉHICULES */
 function carnet() {
   var vChoisi = (etat.vehicules || []).filter(function (v) { return v.id === ouvert; })[0];
 
@@ -842,7 +877,7 @@ function carnet() {
   });
 }
 
-/* HISTORIQUE / TRAJETS condensé comme le modèle */
+/* HISTORIQUE */
 function historique() {
   zone.appendChild(el('h2', 'Trajets récents'));
   if (!(etat.trajets || []).length) { carte().appendChild(el('p', 'Aucun trajet pour le moment.', 'gris')); return; }
@@ -870,7 +905,7 @@ function historique() {
   });
 }
 
-/* ENTRETIEN avec tuiles */
+/* ENTRETIEN */
 function entretien() {
   var aFaire = (etat.entretiens || []).filter(function (e) { return e.statut === 'a_faire'; });
   var faits = (etat.entretiens || []).filter(function (e) { return e.statut === 'fait'; }).reverse();
@@ -1046,33 +1081,87 @@ function equipements(type) {
   }
 }
 
-/* INCIDENTS */
+/* INCIDENTS : catégories et éléments en boutons cliquables */
 function incident() {
   var c = carte();
   c.appendChild(el('h2', 'Signaler un incident'));
   c.appendChild(el('p', 'Un e-mail sera envoyé automatiquement à tech@protectioncivile-chatillon.org.', 'gris'));
-  var selCat = liste(c, 'Catégorie', ['Véhicule', 'Lot', 'Matériel', 'Autre'], '', 'Choisir une catégorie');
-  var zE = el('div'); c.appendChild(zE);
-  var selElem = null, txtElem = null;
-  selCat.onchange = function () {
-    zE.textContent = ''; selElem = null; txtElem = null;
-    var cat = selCat.value; if (!cat) return;
+
+  var catVal = '';
+  var elemVal = '';
+
+  c.appendChild(el('label', 'Catégorie'));
+  var zCat = el('div', undefined, 'groupe-boutons');
+  c.appendChild(zCat);
+
+  var zElemWrap = el('div');
+  c.appendChild(zElemWrap);
+
+  function afficherElements(cat) {
+    zElemWrap.textContent = '';
+    elemVal = '';
+    if (!cat) return;
+
     if (cat === 'Véhicule') {
-      selElem = liste(zE, 'Véhicule', (etat.vehicules || []).map(function (v) { return v.nom + (v.immat ? ' (' + v.immat + ')' : ''); }), '', 'Choisir');
+      zElemWrap.appendChild(el('label', 'Véhicule concerné'));
+      var gV = el('div', undefined, 'tuiles-veh-select');
+      zElemWrap.appendChild(gV);
+      (etat.vehicules || []).forEach(function (v) {
+        var nomV = v.nom + (v.immat ? ' (' + v.immat + ')' : '');
+        var b = el('button'); b.type = 'button';
+        b.appendChild(el('span', '🚑'));
+        b.appendChild(el('strong', v.nom));
+        if (v.immat) b.appendChild(el('small', v.immat));
+        b.onclick = function () {
+          elemVal = nomV;
+          Array.prototype.forEach.call(gV.children, function (x) { x.classList.remove('choisi'); });
+          b.classList.add('choisi');
+        };
+        gV.appendChild(b);
+      });
     } else if (cat === 'Lot') {
-      selElem = liste(zE, 'Lot', (etat.lots || []).map(function (l) { return l.nom; }), '', 'Choisir');
-    } else if (cat === 'Matériel') {
-      var opts = [];
-      (etat.lots || []).forEach(function (l) { (l.materiel || []).forEach(function (m) { opts.push(l.nom + ' — ' + m.nom); }); });
-      (etat.equipements || []).forEach(function (e) { opts.push((e.type === 'kit' ? 'Kit' : 'Électronique') + ' — ' + e.nom); });
-      opts.push('Autre (préciser)');
-      selElem = liste(zE, 'Matériel', opts, '', 'Choisir');
-      var ca = champ(zE, 'Préciser', 'texte'); ca.parentNode.hidden = true; txtElem = ca;
-      selElem.onchange = function () { ca.parentNode.hidden = selElem.value !== 'Autre (préciser)'; };
+      zElemWrap.appendChild(el('label', 'Lot concerné'));
+      var gL = el('div', undefined, 'groupe-boutons');
+      zElemWrap.appendChild(gL);
+      (etat.lots || []).forEach(function (l) {
+        var b = el('button', l.nom); b.type = 'button';
+        b.onclick = function () {
+          elemVal = l.nom;
+          Array.prototype.forEach.call(gL.children, function (x) { x.classList.remove('choisi'); });
+          b.classList.add('choisi');
+        };
+        gL.appendChild(b);
+      });
+    } else if (cat === 'Électronique') {
+      zElemWrap.appendChild(el('label', 'Matériel électronique concerné'));
+      var gE = el('div', undefined, 'groupe-boutons');
+      zElemWrap.appendChild(gE);
+      (etat.equipements || []).filter(function (e) { return e.type === 'electronique'; }).forEach(function (e) {
+        var b = el('button', '🔋 ' + e.nom); b.type = 'button';
+        b.onclick = function () {
+          elemVal = e.nom;
+          Array.prototype.forEach.call(gE.children, function (x) { x.classList.remove('choisi'); });
+          b.classList.add('choisi');
+        };
+        gE.appendChild(b);
+      });
     } else {
-      txtElem = champ(zE, 'Élément concerné', 'texte');
+      var txt = champ(zElemWrap, 'Élément concerné', 'texte');
+      txt.oninput = function () { elemVal = txt.value; };
     }
-  };
+  }
+
+  [['Véhicule', '🚑 Véhicule'], ['Lot', '📋 Lot'], ['Électronique', '🔋 Électronique'], ['Autre', '📝 Autre']].forEach(function (pair) {
+    var b = el('button', pair[1]); b.type = 'button';
+    b.onclick = function () {
+      catVal = pair[0];
+      Array.prototype.forEach.call(zCat.children, function (x) { x.classList.remove('choisi'); });
+      b.classList.add('choisi');
+      afficherElements(catVal);
+    };
+    zCat.appendChild(b);
+  });
+
   var dateInc = champDate(c, 'Date', new Date().toISOString().slice(0, 10));
   var activite = champ(c, 'Activité', 'texte');
   var desc = champ(c, 'Ce qui s\'est passé', 'long');
@@ -1084,27 +1173,53 @@ function incident() {
     var r = new FileReader(); r.onload = function (ev) { pData = { base64: ev.target.result, nom: f.name, type: f.type }; }; r.readAsDataURL(f);
   };
   bouton(c, 'Envoyer le signalement', function () {
-    var val = (selElem && selElem.value && selElem.value !== 'Autre (préciser)') ? selElem.value : (txtElem ? txtElem.value : '');
+    if (!catVal) { message('Choisissez une catégorie.'); return; }
+    if (!elemVal.trim()) { message('Sélectionnez ou précisez l\'élément concerné.'); return; }
     envoyer('declarerIncident', {
-      categorie: selCat.value, element: val, date: dateInc.value, activite: activite.value,
+      categorie: catVal, element: elemVal, date: dateInc.value, activite: activite.value,
       description: desc.value, photoBase64: pData.base64, photoNom: pData.nom, photoType: pData.type
     }, function () { message('Incident signalé.'); revenir(); }, this);
   }, 'incident');
 }
 
+/* SUIVI INCIDENTS avec fonction Clôturer */
 function listeIncidents() {
-  var les = etat.incidents || [];
-  zone.appendChild(el('h2', 'Incidents déclarés (' + les.length + ')'));
-  if (!les.length) { carte().appendChild(el('p', 'Aucun incident.', 'gris')); return; }
-  les.forEach(function (inc) {
-    var c = carte();
-    c.appendChild(el('h2', inc.categorie + ' : ' + inc.element));
-    c.appendChild(el('p', 'Le ' + inc.date + ' — ' + inc.declarant + ' (' + inc.activite + ')', 'gris'));
-    c.appendChild(el('p', inc.description));
-  });
+  var tous = etat.incidents || [];
+  var ouverts = tous.filter(function (i) { return i.statut !== 'Clôturé'; });
+  var clos = tous.filter(function (i) { return i.statut === 'Clôturé'; });
+
+  zone.appendChild(el('h2', 'Incidents ouverts (' + ouverts.length + ')'));
+  if (!ouverts.length) {
+    carte().appendChild(el('p', 'Aucun incident ouvert.', 'ok'));
+  } else {
+    ouverts.forEach(function (inc) {
+      var c = carte();
+      c.appendChild(el('h2', inc.categorie + ' : ' + inc.element));
+      c.appendChild(el('p', 'Le ' + inc.date + ' — ' + inc.declarant + (inc.activite ? ' (' + inc.activite + ')' : ''), 'gris'));
+      c.appendChild(el('p', inc.description));
+      if (etat.moi.admin) {
+        bouton(c, '✓ Clôturer l\'incident', function () {
+          envoyer('cloturerIncident', { id: inc.id }, function () { message('Incident clôturé.'); }, this);
+        }, 'cloturer');
+      }
+    });
+  }
+
+  if (clos.length) {
+    zone.appendChild(el('h3', 'Incidents clôturés (' + clos.length + ')'));
+    clos.forEach(function (inc) {
+      var c = carte();
+      var chips = el('div', undefined, 'chips-row');
+      chips.appendChild(el('span', '✓ Clôturé', 'chip ok-chip'));
+      c.appendChild(chips);
+      c.appendChild(el('h2', inc.categorie + ' : ' + inc.element));
+      c.appendChild(el('p', 'Le ' + inc.date + ' — ' + inc.declarant, 'gris'));
+      c.appendChild(el('p', inc.description, 'gris'));
+    });
+  }
 }
 
-/* LOTS / INVENTAIRES */
+/* LOTS / INVENTAIRES en tuiles carrées avec cerclage vert / orange */
 function ranger(materiel) {
   var hauts = [], chemins = [];
   materiel.forEach(function (m) {
@@ -1125,13 +1240,29 @@ function lots() {
   var lot = (etat.lots || []).filter(function (l) { return l.id === ouvert; })[0];
   if (!lot) {
     zone.appendChild(el('h2', 'Inventaires & Lots'));
+    var gLots = el('div', undefined, 'grille-lots');
+    zone.appendChild(gLots);
     (etat.lots || []).forEach(function (l) {
-      var c = carte(), d = l.dernier;
-      c.appendChild(el('h2', l.nom));
-      c.appendChild(el('p', d ? d.etat + ' — ' + d.date + ' (' + d.par + ')' : 'Jamais contrôlé', d && d.etat === 'Complet' ? 'ok' : 'alerte'));
-      if (d && d.manquants) c.appendChild(el('p', d.manquants, 'gris'));
-      if (l.aCompleter.length) bouton(c, 'Compléter le manquant', function () { ouvert = l.id; completion = true; dessiner(); });
-      bouton(c, 'Contrôle complet (' + l.materiel.length + ')', function () { ouvert = l.id; completion = false; dessiner(); }, l.aCompleter.length ? 'second' : '');
+      var d = l.dernier;
+      var cls = d && d.etat === 'Complet' ? 'complet' : d && d.etat === 'Manquant' ? 'manquant' : '';
+      var t = el('div', undefined, 'tuile-lot ' + cls);
+      t.onclick = function () { ouvert = l.id; completion = false; dessiner(); window.scrollTo(0, 0); };
+
+      t.appendChild(el('div', cls === 'complet' ? '✅' : cls === 'manquant' ? '⚠️' : '📦', 'lot-ico'));
+      t.appendChild(el('div', l.nom, 'lot-nom'));
+      t.appendChild(el('div', d ? d.etat + ' • ' + d.date.split(' ')[0] : 'Jamais contrôlé', 'lot-etat'));
+      t.appendChild(el('div', l.materiel.length + ' réf.', 'lot-ref'));
+
+      if (l.aCompleter && l.aCompleter.length) {
+        var bComp = el('button', 'Compléter', 'btn-reassort');
+        bComp.type = 'button';
+        bComp.onclick = function (ev) {
+          ev.stopPropagation();
+          ouvert = l.id; completion = true; dessiner(); window.scrollTo(0, 0);
+        };
+        t.appendChild(bComp);
+      }
+      gLots.appendChild(t);
     });
     return;
   }
