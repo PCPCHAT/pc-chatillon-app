@@ -14,17 +14,17 @@
   :root {
     --bg-top:#0d3b7a;
     --bg-bot:#061a3d;
-    --glass:rgba(255,255,255,0.08);
-    --glass-strong:rgba(255,255,255,0.13);
-    --glass-border:rgba(255,255,255,0.16);
+    --glass:rgba(255,255,255,0.09);
+    --glass-strong:rgba(255,255,255,0.15);
+    --glass-border:rgba(255,255,255,0.20);
     --texte:#ffffff;
-    --gris:#a9c1e2;
+    --gris:#c5d8f2;
     --orange:#f26b1d;
-    --orange-soft:rgba(242,107,29,0.2);
+    --orange-soft:rgba(242,107,29,0.22);
     --rouge:#ff4d5a;
-    --rouge-soft:rgba(255,77,90,0.2);
+    --rouge-soft:rgba(255,77,90,0.22);
     --vert:#22c55e;
-    --vert-soft:rgba(34,197,94,0.18);
+    --vert-soft:rgba(34,197,94,0.20);
     --jaune:#f5b014;
     --rayon:16px;
   }
@@ -41,7 +41,7 @@
   /* Header fixe glass */
   header {
     position:sticky; top:0; z-index:30;
-    background:rgba(9,36,82,0.88);
+    background:rgba(9,36,82,0.92);
     backdrop-filter:blur(12px);
     -webkit-backdrop-filter:blur(12px);
     border-bottom:1px solid var(--glass-border);
@@ -102,7 +102,17 @@
     border-radius:10px; color:#fff; font-size:13px; font-weight:600;
   }
 
-  main { padding:14px 14px 28px; max-width:600px; margin:auto; }
+  main { padding:16px 14px 28px; max-width:600px; margin:auto; }
+
+  /* Bouton retour de page bien espacé de la box en dessous */
+  .btn-retour-page {
+    margin:0 0 14px 0 !important;
+    background:var(--glass-strong) !important;
+    border:1px solid var(--glass-border) !important;
+    color:#fff !important;
+    text-align:left;
+    padding:11px 14px;
+  }
 
   /* Cartes glass */
   .carte {
@@ -118,8 +128,8 @@
   h3 { font-size:12px; margin:14px 0 6px; color:var(--gris); text-transform:uppercase; letter-spacing:.06em; }
   p { margin:4px 0; white-space:pre-line; overflow-wrap:anywhere; }
   .gris { color:var(--gris); font-size:13px; }
-  .ok { color:#6ee7b7; font-weight:600; }
-  .alerte { color:#ffb085; font-weight:600; }
+  .ok { color:#86efac; font-weight:600; }
+  .alerte { color:#fdba74; font-weight:600; }
 
   /* Grille de tuiles d'accueil */
   .tuiles { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:12px; }
@@ -134,13 +144,22 @@
     transition:transform .08s ease, background .15s ease;
   }
   .tuiles button:active { transform:scale(0.97); background:var(--glass-strong); }
-  .tuiles button.bord-orange { border:1.5px solid var(--orange); box-shadow:0 0 12px rgba(242,107,29,0.22); }
-  .tuiles button.bord-rouge { border:1.5px solid var(--rouge); box-shadow:0 0 12px rgba(255,77,90,0.25); }
+  .tuiles button.bord-vert { border:1.5px solid var(--vert); background:var(--vert-soft); box-shadow:0 0 12px rgba(34,197,94,0.22); }
+  .tuiles button.bord-orange { border:1.5px solid var(--orange); background:var(--orange-soft); box-shadow:0 0 12px rgba(242,107,29,0.22); }
+  .tuiles button.bord-rouge { border:1.5px solid var(--rouge); background:var(--rouge-soft); box-shadow:0 0 12px rgba(255,77,90,0.25); }
   .tuiles button .icone { font-size:26px; line-height:1; }
   .tuiles button strong { display:block; font-size:15px; font-weight:700; }
   .tuiles button small { display:block; font-size:12px; font-weight:500; color:var(--gris); }
-  .tuiles button small.txt-orange { color:#ffb085; }
-  .tuiles button small.txt-rouge { color:#ff9aa1; }
+  .tuiles button small.txt-vert { color:#86efac; }
+  .tuiles button small.txt-orange { color:#fdba74; }
+  .tuiles button small.txt-rouge { color:#fca5a5; }
+  .tuiles button .lot-badge {
+    display:inline-block;
+    font-size:10px; font-weight:700;
+    padding:2px 8px; border-radius:999px;
+    background:rgba(255,255,255,0.16); color:#fff;
+    margin-top:4px;
+  }
   .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; background:var(--vert); }
   .dot.orange { background:var(--orange); }
   .dot.rouge { background:var(--rouge); }
@@ -169,14 +188,14 @@
     box-shadow:0 0 14px rgba(242,107,29,0.22);
   }
   .tuile-lot .lot-ico { font-size:26px; line-height:1; }
-  .tuile-lot .lot-nom { font-size:15px; font-weight:800; line-height:1.2; }
-  .tuile-lot .lot-etat { font-size:11px; font-weight:700; color:var(--gris); }
-  .tuile-lot.complet .lot-etat { color:#6ee7b7; }
-  .tuile-lot.manquant .lot-etat { color:#ffb085; }
+  .tuile-lot .lot-nom { font-size:15px; font-weight:800; line-height:1.2; color:#fff; }
+  .tuile-lot .lot-etat { font-size:11px; font-weight:700; color:#e2ecff; }
+  .tuile-lot.complet .lot-etat { color:#86efac; }
+  .tuile-lot.manquant .lot-etat { color:#fdba74; }
   .tuile-lot .lot-ref {
     font-size:11px; font-weight:700;
     padding:3px 9px; border-radius:999px;
-    background:rgba(255,255,255,0.12); color:#e2ecff;
+    background:rgba(255,255,255,0.18); color:#fff;
   }
   .tuile-lot button.btn-reassort {
     margin:4px 0 0; padding:6px 8px; font-size:11px; border-radius:9px;
@@ -197,7 +216,7 @@
   .veh-card.bord-orange { border:1.5px solid var(--orange); }
   .veh-ico {
     width:52px; height:52px; flex:none; border-radius:14px;
-    background:rgba(255,255,255,0.1);
+    background:rgba(255,255,255,0.12);
     display:flex; align-items:center; justify-content:center;
     font-size:28px;
   }
@@ -211,7 +230,7 @@
     margin-bottom:6px;
   }
   .fuel-bar-wrap { display:flex; align-items:center; justify-content:flex-end; gap:6px; font-size:11px; font-weight:700; color:var(--gris); }
-  .fuel-bar { width:54px; height:6px; border-radius:999px; background:rgba(255,255,255,0.15); overflow:hidden; }
+  .fuel-bar { width:54px; height:6px; border-radius:999px; background:rgba(255,255,255,0.18); overflow:hidden; }
   .fuel-fill { height:100%; border-radius:999px; background:var(--vert); }
   .fuel-fill.mid { background:var(--jaune); }
   .fuel-fill.low { background:var(--rouge); }
@@ -234,10 +253,10 @@
   .chip {
     font-size:11px; font-weight:600;
     padding:3px 8px; border-radius:999px;
-    background:rgba(255,255,255,0.12); color:#e2ecff;
+    background:rgba(255,255,255,0.16); color:#fff;
   }
-  .chip.alerte-chip { background:var(--orange-soft); color:#ffb085; border:1px solid rgba(242,107,29,0.45); }
-  .chip.ok-chip { background:var(--vert-soft); color:#6ee7b7; border:1px solid rgba(34,197,94,0.45); }
+  .chip.alerte-chip { background:var(--orange-soft); color:#fdba74; border:1px solid rgba(242,107,29,0.5); }
+  .chip.ok-chip { background:var(--vert-soft); color:#86efac; border:1px solid rgba(34,197,94,0.5); }
   .trajet-right { flex:none; text-align:right; padding-left:10px; border-left:1px solid var(--glass-border); min-width:78px; }
   .trajet-km { font-size:18px; font-weight:800; line-height:1.1; }
   .trajet-km-unit { font-size:10px; color:var(--gris); text-transform:uppercase; }
@@ -246,7 +265,7 @@
   /* Tuiles équipements & consommables */
   .grille-conso { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
   .tuile-conso {
-    background:rgba(255,255,255,0.07);
+    background:rgba(255,255,255,0.09);
     border:1.5px solid var(--glass-border);
     border-radius:14px;
     padding:12px 10px;
@@ -254,27 +273,27 @@
   }
   .tuile-conso.perime { border-color:var(--rouge); background:var(--rouge-soft); }
   .tuile-conso.bientot { border-color:var(--orange); background:var(--orange-soft); }
-  .tuile-conso.ok { border-color:rgba(34,197,94,0.6); background:var(--vert-soft); }
+  .tuile-conso.ok { border-color:var(--vert); background:var(--vert-soft); }
   .tuile-conso .conso-badge {
     display:inline-block; align-self:flex-start;
     font-size:10px; font-weight:800; text-transform:uppercase;
     padding:2px 8px; border-radius:999px;
-    background:rgba(0,0,0,0.28); color:#fff;
+    background:rgba(0,0,0,0.32); color:#fff;
   }
-  .tuile-conso.perime .conso-badge { color:#ff9aa1; }
-  .tuile-conso.bientot .conso-badge { color:#ffb085; }
-  .tuile-conso.ok .conso-badge { color:#6ee7b7; }
-  .tuile-conso .conso-nom { font-size:14px; font-weight:700; line-height:1.25; }
-  .tuile-conso .conso-date { font-size:12px; color:var(--gris); font-weight:600; }
+  .tuile-conso.perime .conso-badge { color:#fca5a5; }
+  .tuile-conso.bientot .conso-badge { color:#fdba74; }
+  .tuile-conso.ok .conso-badge { color:#86efac; }
+  .tuile-conso .conso-nom { font-size:14px; font-weight:700; line-height:1.25; color:#fff; }
+  .tuile-conso .conso-date { font-size:12px; color:#e2ecff; font-weight:600; }
   .tuile-conso button.mini {
     margin:2px 0 0; padding:7px; font-size:12px; border-radius:9px;
-    background:rgba(255,255,255,0.12); color:#fff; border:1px solid var(--glass-border);
+    background:rgba(255,255,255,0.16); color:#fff; border:1px solid var(--glass-border);
   }
 
   /* Alertes modernes (tiroir cloche) */
   .alerte-row {
     width:100%; margin:0 0 8px; padding:11px 12px;
-    background:rgba(255,255,255,0.07);
+    background:rgba(255,255,255,0.09);
     border:1px solid var(--glass-border);
     border-left:4px solid var(--orange);
     border-radius:12px; color:#fff; text-align:left;
@@ -285,19 +304,19 @@
   .alerte-row small { display:block; font-size:12px; color:var(--gris); }
   .alerte-tag {
     font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px;
-    background:rgba(255,255,255,0.12); white-space:nowrap;
+    background:rgba(255,255,255,0.16); white-space:nowrap;
   }
 
   /* Formulaires et boutons */
   label { display:block; margin-top:12px; font-size:12px; font-weight:700; color:var(--gris); text-transform:uppercase; letter-spacing:.03em; }
   input, textarea, select {
     width:100%; padding:12px; margin-top:5px;
-    font:inherit; background:rgba(255,255,255,0.1); color:#fff;
+    font:inherit; background:rgba(255,255,255,0.12); color:#fff;
     border:1px solid var(--glass-border); border-radius:12px;
   }
   select option { background:#092759; color:#fff; }
-  input::placeholder, textarea::placeholder { color:rgba(255,255,255,0.45); }
-  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--orange); background:rgba(255,255,255,0.14); }
+  input::placeholder, textarea::placeholder { color:rgba(255,255,255,0.55); }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--orange); background:rgba(255,255,255,0.16); }
   button {
     font:inherit; font-weight:700; padding:13px 14px; margin-top:10px;
     border-radius:12px; border:0;
@@ -314,7 +333,7 @@
   .groupe-boutons button {
     flex:1 1 calc(50% - 8px); min-width:100px;
     margin:0; padding:11px 8px; font-size:13px;
-    background:var(--glass); color:#fff;
+    background:var(--glass-strong); color:#fff;
     border:1px solid var(--glass-border); border-radius:11px;
   }
   .groupe-boutons button.choisi {
@@ -325,17 +344,17 @@
   .tuiles-veh-select { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
   .tuiles-veh-select button {
     margin:0; padding:10px 8px; min-height:76px;
-    background:var(--glass); border:1px solid var(--glass-border); border-radius:12px;
+    background:var(--glass-strong); border:1px solid var(--glass-border); border-radius:12px;
     color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
   }
   .tuiles-veh-select button.choisi {
-    background:rgba(242,107,29,0.22); border:1.5px solid var(--orange);
+    background:rgba(242,107,29,0.28); border:1.5px solid var(--orange);
   }
   .tuiles-veh-select button strong { font-size:14px; }
-  .tuiles-veh-select button small { font-size:11px; color:var(--gris); font-weight:400; }
+  .tuiles-veh-select button small { font-size:11px; color:#e2ecff; font-weight:400; }
 
   /* Slider essence */
-  .jauge-wrap { margin-top:6px; background:rgba(0,0,0,0.2); border:1px solid var(--glass-border); border-radius:12px; padding:12px; }
+  .jauge-wrap { margin-top:6px; background:rgba(0,0,0,0.22); border:1px solid var(--glass-border); border-radius:12px; padding:12px; }
   .jauge-header { display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:8px; }
   input[type=range].jauge-slider {
     -webkit-appearance:none; appearance:none;
@@ -351,19 +370,35 @@
   }
   .jauge-labels { display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--gris); margin-top:4px; }
 
-  /* Listes & boîtes lots */
-  .ligne { display:flex; gap:10px; align-items:center; border-top:1px solid var(--glass-border); padding:10px 0; }
-  .ligne span { flex:1; min-width:0; overflow-wrap:anywhere; font-size:14px; }
-  .ligne input { width:74px; margin-top:0; text-align:center; }
+  /* Listes & boîtes lots (contraste renforcé) */
+  .ligne { display:flex; gap:10px; align-items:center; border-top:1px solid rgba(255,255,255,0.16); padding:10px 0; }
+  .ligne span { flex:1; min-width:0; overflow-wrap:anywhere; font-size:14px; color:#fff; }
+  .ligne input { width:74px; margin-top:0; text-align:center; background:rgba(255,255,255,0.16); color:#fff; }
   .ligne input[type=checkbox] { width:24px; height:24px; flex:none; accent-color:var(--orange); }
   .ligne label { flex:1; min-width:0; margin:0; font-size:14px; font-weight:500; text-transform:none; letter-spacing:0; color:#fff; }
   .ligne button { width:auto; flex:none; margin:0; padding:8px 12px; font-size:13px; border-radius:10px; }
 
-  .boite { border:1px solid var(--glass-border); border-radius:12px; margin:12px 0; padding:0 10px 6px; overflow:hidden; background:rgba(0,0,0,0.16); }
-  .boite .titre { background:rgba(255,255,255,0.12); color:#fff; margin:0 -10px; padding:8px 12px; font-size:14px; }
-  .boite .titre small { display:block; font-size:11px; color:var(--gris); font-weight:400; }
-  .boite.dedans { border-color:rgba(242,107,29,0.5); background:rgba(242,107,29,0.08); margin:10px 0; }
-  .boite.dedans .titre { background:rgba(242,107,29,0.28); font-size:13px; }
+  .boite {
+    border:1.5px solid rgba(255,255,255,0.28);
+    border-radius:12px; margin:12px 0; padding:0 10px 6px;
+    overflow:hidden;
+    background:rgba(255,255,255,0.08);
+  }
+  .boite .titre {
+    background:rgba(255,255,255,0.20);
+    color:#ffffff; margin:0 -10px; padding:9px 12px; font-size:14px;
+    font-weight:700;
+  }
+  .boite .titre small { display:block; font-size:11px; color:#e2ecff; font-weight:500; margin-top:2px; }
+  .boite.dedans {
+    border-color:rgba(242,107,29,0.65);
+    background:rgba(242,107,29,0.12);
+    margin:10px 0;
+  }
+  .boite.dedans .titre {
+    background:rgba(242,107,29,0.38);
+    color:#ffffff; font-size:13px;
+  }
   .boite .titre + .ligne { border-top:0; }
 
   .conso { border-top:1px solid var(--glass-border); padding-bottom:10px; }
@@ -380,7 +415,7 @@
   /* Barre de navigation basse */
   nav#tabbar {
     position:fixed; bottom:0; left:0; right:0; z-index:30;
-    background:rgba(6,26,61,0.94);
+    background:rgba(6,26,61,0.95);
     backdrop-filter:blur(12px);
     -webkit-backdrop-filter:blur(12px);
     border-top:1px solid var(--glass-border);
@@ -451,7 +486,7 @@
 <div id="chargement" hidden><div class="spinner"></div><span>Chargement…</span></div>
 <div id="message" role="status" hidden></div>
 <script>
-var API_URL = 'https://script.google.com/macros/s/AKfycbzPMPXPgQHGPh2ChNDHyy7Tf4XcKgbc6fVlR0VkapgurNstLCRaNOSsDSWNyTrdV99H/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbzPMPXPgQHGPh2ChNDHyy7Tf4XcKgbc6fVlR0VkapgurNstLCRaNOSsDSWNyTrdV99H/exec/exec';
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(function () {});
@@ -514,6 +549,9 @@ function champ(parent, libelle, type, valeur) {
 }
 function bouton(parent, texte, action, classe) {
   var b = el('button', texte, classe); b.type = 'button'; b.onclick = action; parent.appendChild(b); return b;
+}
+function boutonRetour(parent, texte, action) {
+  return bouton(parent, texte, action, 'btn-retour-page');
 }
 function message(t) {
   var m = document.getElementById('message');
@@ -708,14 +746,14 @@ function accueil() {
   var pKit = alKit.some(function (a) { return a.c.statut === 'perime'; });
 
   var tuiles = [
-    ['carnet', '🚑', 'Véhicules', nbAno ? nbAno + ' anomalie(s)' : 'Carnet de bord', nbAno ? 'bord-orange' : '', nbAno ? 'orange' : ''],
-    ['lots', '📋', 'Inventaires', incomplets ? incomplets + ' réassort en attente' : 'Lots & matériel', incomplets ? 'bord-orange' : '', incomplets ? 'orange' : ''],
+    ['carnet', '🚑', 'Véhicules', nbAno ? nbAno + ' anomalie(s)' : 'Carnet de bord', nbAno ? 'bord-orange' : 'bord-vert', nbAno ? 'orange' : ''],
+    ['lots', '📋', 'Inventaires', incomplets ? incomplets + ' réassort en attente' : 'Lots & matériel', incomplets ? 'bord-orange' : 'bord-vert', incomplets ? 'orange' : ''],
     ['incident', '⚠️', 'Signaler', 'Nouvel incident', '', ''],
-    ['electronique', '🔋', 'Électronique', alElec.length ? alElec.length + ' alerte(s)' : 'DSA, T7, CO', alElec.length ? (pElec ? 'bord-rouge' : 'bord-orange') : '', alElec.length ? (pElec ? 'rouge' : 'orange') : ''],
-    ['kit', '🧰', 'Kits', alKit.length ? alKit.length + ' alerte(s)' : 'SNV, AERV, RBR...', alKit.length ? (pKit ? 'bord-rouge' : 'bord-orange') : '', alKit.length ? (pKit ? 'rouge' : 'orange') : ''],
-    ['entretien', '🔧', 'Entretien', nbEnt ? nbEnt + ' échéance(s)' : 'Carnet suivi', nbEnt ? 'bord-orange' : '', nbEnt ? 'orange' : ''],
+    ['electronique', '🔋', 'Électronique', alElec.length ? alElec.length + ' alerte(s)' : 'DSA, T7, CO', alElec.length ? (pElec ? 'bord-rouge' : 'bord-orange') : 'bord-vert', alElec.length ? (pElec ? 'rouge' : 'orange') : ''],
+    ['kit', '🧰', 'Kits', alKit.length ? alKit.length + ' alerte(s)' : 'SNV, AERV, RBR...', alKit.length ? (pKit ? 'bord-rouge' : 'bord-orange') : 'bord-vert', alKit.length ? (pKit ? 'rouge' : 'orange') : ''],
+    ['entretien', '🔧', 'Entretien', nbEnt ? nbEnt + ' échéance(s)' : 'Carnet suivi', nbEnt ? 'bord-orange' : 'bord-vert', nbEnt ? 'orange' : ''],
     ['historique', '📒', 'Trajets', 'Historique', '', ''],
-    ['listeIncidents', '🗂️', 'Suivi incidents', nbInc ? nbInc + ' ouvert(s)' : 'Aucun ouvert', nbInc ? 'bord-orange' : '', nbInc ? 'orange' : '']
+    ['listeIncidents', '🗂️', 'Suivi incidents', nbInc ? nbInc + ' ouvert(s)' : 'Aucun ouvert', nbInc ? 'bord-orange' : 'bord-vert', nbInc ? 'orange' : '']
   ];
 
   tuiles.forEach(function (t) {
@@ -734,8 +772,6 @@ function accueil() {
     b.appendChild(txt);
     grille.appendChild(b);
   });
-
-  bouton(zone, '↻ Actualiser les données', function () { envoyer('lire', {}, null, this); }, 'second');
 }
 
 /* PAGE ALERTES (cloche) */
@@ -784,7 +820,7 @@ function vueProfil() {
   c.appendChild(el('h2', etat.moi.nom));
   var roleTxt = etat.moi.admin ? 'Administrateur' : etat.moi.chauffeur ? 'Chauffeur' : 'Secouriste';
   c.appendChild(el('p', 'Rôle : ' + roleTxt, 'gris'));
-  bouton(c, '↻ Actualiser les données', function () { envoyer('lire', {}, null, this); }, 'second');
+  bouton(c, '↻ Synchroniser maintenant', function () { envoyer('lire', {}, function () { message('Données à jour.'); }, this); }, 'second');
   bouton(c, 'Se déconnecter', deconnecter, 'incident');
 }
 
@@ -825,7 +861,7 @@ function carnet() {
     return;
   }
 
-  bouton(zone, '← Tous les véhicules', function () { ouvert = null; dessiner(); }, 'second');
+  boutonRetour(zone, '← Tous les véhicules', function () { ouvert = null; dessiner(); });
   var cInfo = carte();
   cInfo.appendChild(el('h2', vChoisi.nom + (vChoisi.immat ? ' (' + vChoisi.immat + ')' : '')));
   cInfo.appendChild(el('p', 'Km : ' + (vChoisi.km || '—') + (vChoisi.essence ? ' • Essence : ' + vChoisi.essence : ''), 'gris'));
@@ -1004,7 +1040,7 @@ function entretien() {
   }
 }
 
-/* ÉLECTRONIQUE & KITS en tuiles */
+/* ÉLECTRONIQUE & KITS en tuiles (contour vert si tout OK + affectation kit → lot) */
 function equipements(type) {
   var mot = type === 'kit' ? 'kit' : 'matériel électronique';
   var icoType = type === 'kit' ? '🧰' : '🔋';
@@ -1018,13 +1054,16 @@ function equipements(type) {
     les.forEach(function (e) {
       var st = pire(e.consommables);
       var nb = (e.consommables || []).filter(function (k) { return k.statut !== 'ok'; }).length;
-      var cls = st === 'perime' ? 'bord-rouge' : st === 'bientot' ? 'bord-orange' : '';
+      var cls = st === 'perime' ? 'bord-rouge' : st === 'bientot' ? 'bord-orange' : st === 'ok' ? 'bord-vert' : '';
       var b = el('button', undefined, cls); b.type = 'button';
       b.onclick = function () { ouvert = e.id; editConsoId = null; dessiner(); window.scrollTo(0, 0); };
       b.appendChild(el('span', icoType, 'icone'));
       var txt = el('div');
       txt.appendChild(el('strong', e.nom));
-      txt.appendChild(el('small', nb ? nb + ' alerte(s)' : e.consommables.length + ' élément(s)', st === 'perime' ? 'txt-rouge' : st === 'bientot' ? 'txt-orange' : ''));
+      txt.appendChild(el('small', nb ? nb + ' alerte(s)' : e.consommables.length + ' élément(s)', st === 'perime' ? 'txt-rouge' : st === 'bientot' ? 'txt-orange' : st === 'ok' ? 'txt-vert' : ''));
+      if (type === 'kit' && e.lotNom) {
+        txt.appendChild(el('span', '📦 ' + e.lotNom, 'lot-badge'));
+      }
       b.appendChild(txt);
       grille.appendChild(b);
     });
@@ -1032,14 +1071,42 @@ function equipements(type) {
       var a = carte();
       a.appendChild(el('h2', 'Ajouter un ' + mot));
       var nouveau = champ(a, 'Nom', 'texte');
-      bouton(a, 'Ajouter', function () { envoyer('ajouterEquipement', { type: type, nom: nouveau.value }, null, this); });
+      var idLotNew = '';
+      if (type === 'kit' && (etat.lots || []).length) {
+        a.appendChild(el('label', 'Affecter à un lot (facultatif)'));
+        var gLotNew = el('div', undefined, 'groupe-boutons');
+        a.appendChild(gLotNew);
+        var bAucun = el('button', 'Aucun', 'choisi'); bAucun.type = 'button';
+        bAucun.onclick = function () {
+          idLotNew = '';
+          Array.prototype.forEach.call(gLotNew.children, function (x) { x.classList.remove('choisi'); });
+          bAucun.classList.add('choisi');
+        };
+        gLotNew.appendChild(bAucun);
+        (etat.lots || []).forEach(function (l) {
+          var bl = el('button', '📦 ' + l.nom); bl.type = 'button';
+          bl.onclick = function () {
+            idLotNew = l.id;
+            Array.prototype.forEach.call(gLotNew.children, function (x) { x.classList.remove('choisi'); });
+            bl.classList.add('choisi');
+          };
+          gLotNew.appendChild(bl);
+        });
+      }
+      bouton(a, 'Ajouter', function () {
+        if (!nouveau.value.trim()) { message('Entrez un nom.'); return; }
+        envoyer('ajouterEquipement', { type: type, nom: nouveau.value.trim(), idLot: idLotNew }, function () { message('Ajouté.'); }, this);
+      });
     }
     return;
   }
 
-  bouton(zone, '← Retour', function () { ouvert = null; editConsoId = null; dessiner(); }, 'second');
+  boutonRetour(zone, '← Retour', function () { ouvert = null; editConsoId = null; dessiner(); });
   var c = carte();
   c.appendChild(el('h2', icoType + ' ' + choisi.nom));
+  if (type === 'kit' && choisi.lotNom) {
+    c.appendChild(el('p', 'Affecté au lot : 📦 ' + choisi.lotNom, 'gris'));
+  }
   if (!(choisi.consommables || []).length) {
     c.appendChild(el('p', 'Aucun consommable.', 'gris'));
   } else {
@@ -1059,6 +1126,27 @@ function equipements(type) {
       g.appendChild(t);
     });
   }
+
+  /* Affectation rapide du kit à un lot de secours (admin) */
+  if (etat.moi.admin && type === 'kit') {
+    var cAff = carte();
+    cAff.appendChild(el('h2', '📦 Lot de secours affecté'));
+    var gAff = el('div', undefined, 'groupe-boutons');
+    cAff.appendChild(gAff);
+    var bNone = el('button', 'Non affecté', !choisi.idLot ? 'choisi' : ''); bNone.type = 'button';
+    bNone.onclick = function () {
+      envoyer('affecterEquipement', { id: choisi.id, idLot: '' }, function () { message('Affectation retirée.'); }, this);
+    };
+    gAff.appendChild(bNone);
+    (etat.lots || []).forEach(function (l) {
+      var bl = el('button', '📦 ' + l.nom, choisi.idLot === l.id ? 'choisi' : ''); bl.type = 'button';
+      bl.onclick = function () {
+        envoyer('affecterEquipement', { id: choisi.id, idLot: l.id }, function () { message('Affecté à ' + l.nom + '.'); }, this);
+      };
+      gAff.appendChild(bl);
+    });
+  }
+
   if (etat.moi.admin && editConsoId) {
     var kE = choisi.consommables.filter(function (k) { return k.id === editConsoId; })[0];
     if (kE) {
@@ -1082,7 +1170,7 @@ function equipements(type) {
   }
 }
 
-/* INCIDENTS : catégories et éléments en boutons cliquables */
+/* INCIDENTS : catégories, éléments ET activité en tuiles cliquables */
 function incident() {
   var c = carte();
   c.appendChild(el('h2', 'Signaler un incident'));
@@ -1090,6 +1178,7 @@ function incident() {
 
   var catVal = '';
   var elemVal = '';
+  var actVal = '';
 
   c.appendChild(el('label', 'Catégorie'));
   var zCat = el('div', undefined, 'groupe-boutons');
@@ -1164,7 +1253,23 @@ function incident() {
   });
 
   var dateInc = champDate(c, 'Date', new Date().toISOString().slice(0, 10));
-  var activite = champ(c, 'Activité', 'texte');
+
+  /* Activité en tuiles cliquables */
+  c.appendChild(el('label', 'Activité'));
+  var zAct = el('div', undefined, 'groupe-boutons');
+  c.appendChild(zAct);
+  var activites = (etat.motifs || []).slice();
+  if (activites.indexOf('Autre') < 0) activites.push('Autre');
+  activites.forEach(function (act) {
+    var ba = el('button', act); ba.type = 'button';
+    ba.onclick = function () {
+      actVal = act;
+      Array.prototype.forEach.call(zAct.children, function (x) { x.classList.remove('choisi'); });
+      ba.classList.add('choisi');
+    };
+    zAct.appendChild(ba);
+  });
+
   var desc = champ(c, 'Ce qui s\'est passé', 'long');
   var lP = el('label', 'Photo (facultatif)'), pi = el('input'); pi.type = 'file'; pi.accept = 'image/*';
   lP.appendChild(pi); c.appendChild(lP);
@@ -1176,8 +1281,9 @@ function incident() {
   bouton(c, 'Envoyer le signalement', function () {
     if (!catVal) { message('Choisissez une catégorie.'); return; }
     if (!elemVal.trim()) { message('Sélectionnez ou précisez l\'élément concerné.'); return; }
+    if (!actVal) { message('Choisissez une activité.'); return; }
     envoyer('declarerIncident', {
-      categorie: catVal, element: elemVal, date: dateInc.value, activite: activite.value,
+      categorie: catVal, element: elemVal, date: dateInc.value, activite: actVal,
       description: desc.value, photoBase64: pData.base64, photoNom: pData.nom, photoType: pData.type
     }, function () { message('Incident signalé.'); revenir(); }, this);
   }, 'incident');
@@ -1280,7 +1386,7 @@ function lots() {
     return;
   }
 
-  bouton(zone, '← Retour aux lots', function () { ouvert = null; dessiner(); }, 'second');
+  boutonRetour(zone, '← Retour aux lots', function () { ouvert = null; dessiner(); });
   var c = carte(), saisies = {};
   c.appendChild(el('h2', lot.nom));
   var niveaux = [], pile = [c];
