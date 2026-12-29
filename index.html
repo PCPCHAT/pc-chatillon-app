@@ -134,6 +134,50 @@
   button.incident { background:var(--orange); border-color:var(--orange); box-shadow:0 3px 10px rgba(217,91,22,0.28); }
   button:disabled { opacity:.55; cursor:default; }
 
+  /* Tuiles véhicules & sélecteurs modernes */
+  .tuiles-vehicules { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .tuiles-vehicules button {
+    position:relative; margin:0; min-height:112px;
+    background:#fff; color:var(--texte);
+    border:1px solid var(--bord); border-radius:var(--rayon);
+    box-shadow:var(--ombre); padding:14px 10px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    text-align:center;
+  }
+  .tuiles-vehicules button:active { transform:scale(0.97); background:var(--bleu-clair); }
+  .tuiles-vehicules button .icone { font-size:30px; line-height:1; }
+  .tuiles-vehicules button strong { font-size:15px; }
+  .tuiles-vehicules button small { font-size:12px; font-weight:400; color:var(--gris); }
+
+  .groupe-boutons { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .groupe-boutons button {
+    flex:1 1 calc(33.3% - 8px); min-width:95px;
+    margin:0; padding:10px 8px; font-size:14px; font-weight:600;
+    background:#fff; color:var(--bleu);
+    border:1.5px solid var(--bord); border-radius:10px;
+  }
+  .groupe-boutons button.choisi {
+    background:var(--bleu); color:#fff; border-color:var(--bleu);
+    box-shadow:0 2px 8px rgba(11,61,110,0.22);
+  }
+
+  .jauge-wrap { margin-top:6px; background:var(--fond); border:1px solid var(--bord); border-radius:12px; padding:12px; }
+  .jauge-header { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700; color:var(--bleu); margin-bottom:8px; }
+  input[type=range].jauge-slider {
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:10px; padding:0; margin:6px 0;
+    border:0; border-radius:999px;
+    background:linear-gradient(90deg, var(--orange) 0%, #f08c00 35%, var(--vert) 100%);
+    outline:none; box-shadow:none;
+  }
+  input[type=range].jauge-slider::-webkit-slider-thumb {
+    -webkit-appearance:none; appearance:none;
+    width:26px; height:26px; border-radius:50%;
+    background:#fff; border:3px solid var(--bleu);
+    box-shadow:0 2px 6px rgba(0,0,0,0.22); cursor:pointer;
+  }
+  .jauge-labels { display:flex; justify-content:space-between; font-size:12px; font-weight:600; color:var(--gris); margin-top:4px; }
+
   /* Lignes & listes */
   .ligne { display:flex; gap:10px; align-items:center; border-top:1px solid var(--bord); padding:10px 0; }
   .ligne span { flex:1; min-width:0; overflow-wrap:anywhere; font-size:15px; }
@@ -578,37 +622,114 @@ function accueil() {
 }
 
 function carnet() {
-  etat.vehicules.forEach(function (v) {
-    var c = carte();
-    c.appendChild(el('h2', v.nom + (v.immat ? ' (' + v.immat + ')' : '')));
-    c.appendChild(el('p', 'Dernier kilométrage : ' + (v.km || 'non renseigné'), 'gris'));
-    if (v.essence) c.appendChild(el('p', 'Essence : ' + v.essence, 'gris'));
-    etat.anomalies.filter(function (a) { return a.vehicule === v.nom; }).forEach(function (a) {
-      var l = el('div', undefined, 'ligne');
-      l.appendChild(el('span', a.anomalie, 'alerte'));
-      if (etat.moi.admin) {
-        bouton(l, 'Réglée', function () { envoyer('regler', { id: a.id }, null, this); }, 'second');
-      }
-      c.appendChild(l);
+  var vChoisi = etat.vehicules.filter(function (v) { return v.id === ouvert; })[0];
+
+  // 1) Écran de sélection : grille de tuiles véhicules
+  if (!vChoisi) {
+    zone.appendChild(el('h2', 'Choisir un véhicule'));
+    var grille = el('div', undefined, 'tuiles-vehicules');
+    zone.appendChild(grille);
+
+    etat.vehicules.forEach(function (v) {
+      var nbAno = etat.anomalies.filter(function (a) { return a.vehicule === v.nom; }).length;
+      var b = bouton(grille, '', function () { ouvert = v.id; dessiner(); window.scrollTo(0, 0); });
+      if (nbAno > 0) b.appendChild(el('span', String(nbAno), 'badge orange'));
+      b.appendChild(el('span', '🚑', 'icone'));
+      b.appendChild(el('strong', v.nom));
+      if (v.immat) b.appendChild(el('small', v.immat));
+      b.appendChild(el('small', (v.km ? v.km + ' km' : 'Km ?') + (v.essence ? ' • ' + v.essence : '')));
     });
-    if (!etat.moi.chauffeur) return;
-    if (ouvert !== v.id) {
-      bouton(c, 'Noter un trajet', function () { ouvert = v.id; dessiner(); });
-      return;
+    return;
+  }
+
+  // 2) Écran du véhicule sélectionné
+  bouton(zone, '← Tous les véhicules', function () { ouvert = null; dessiner(); }, 'second');
+
+  var cInfo = carte();
+  cInfo.appendChild(el('h2', vChoisi.nom + (vChoisi.immat ? ' (' + vChoisi.immat + ')' : '')));
+  cInfo.appendChild(el('p', 'Dernier kilométrage : ' + (vChoisi.km ? vChoisi.km + ' km' : 'non renseigné'), 'gris'));
+  if (vChoisi.essence) cInfo.appendChild(el('p', 'Dernier niveau d\'essence : ' + vChoisi.essence, 'gris'));
+
+  etat.anomalies.filter(function (a) { return a.vehicule === vChoisi.nom; }).forEach(function (a) {
+    var l = el('div', undefined, 'ligne');
+    l.appendChild(el('span', a.anomalie, 'alerte'));
+    if (etat.moi.admin) {
+      bouton(l, 'Réglée', function () { envoyer('regler', { id: a.id }, null, this); }, 'second');
     }
-    c.appendChild(el('p', 'Chauffeur : ' + etat.moi.nom));
-    var motif = liste(c, 'Motif', etat.motifs, '', 'Choisir un motif'),
-        km = champ(c, 'Kilométrage à l\'arrivée', 'nombre'),
-        niveau = liste(c, 'Niveau d\'essence', ['1/4', '1/2', '3/4', 'Plein'], '', 'Choisir le niveau'),
-        litres = champ(c, 'Carburant ajouté, en litres (facultatif)', 'nombre'),
-        euros = champ(c, 'Montant du plein, en € (facultatif)', 'nombre'),
-        pb = champ(c, 'Anomalie ou dégât (facultatif)', 'long');
-    bouton(c, 'Enregistrer', function () {
-      envoyer('trajet', { vehicule: v.id, motif: motif.value, km: km.value, niveau: niveau.value,
-        litres: litres.value, euros: euros.value, anomalie: pb.value },
-        function () { ouvert = null; message('Trajet enregistré.'); }, this);
-    });
-    bouton(c, 'Annuler', function () { ouvert = null; dessiner(); }, 'second');
+    cInfo.appendChild(l);
+  });
+
+  if (!etat.moi.chauffeur) return;
+
+  var c = carte();
+  c.appendChild(el('h2', 'Nouveau trajet'));
+  c.appendChild(el('p', 'Chauffeur : ' + etat.moi.nom, 'gris'));
+
+  // Motif : boutons cliquables
+  var motifVal = '';
+  c.appendChild(el('label', 'Motif du trajet'));
+  var zoneMotifs = el('div', undefined, 'groupe-boutons');
+  c.appendChild(zoneMotifs);
+  (etat.motifs || []).forEach(function (m) {
+    var bm = el('button', m);
+    bm.type = 'button';
+    bm.onclick = function () {
+      motifVal = m;
+      Array.prototype.forEach.call(zoneMotifs.children, function (x) { x.classList.remove('choisi'); });
+      bm.classList.add('choisi');
+    };
+    zoneMotifs.appendChild(bm);
+  });
+
+  // Kilométrage arrivée
+  var km = champ(c, 'Kilométrage à l\'arrivée', 'nombre');
+
+  // Niveau d'essence : barre à glisser (1/4, 1/2, 3/4, Plein)
+  var niveauxEssence = ['1/4', '1/2', '3/4', 'Plein'];
+  var niveauIdx = 3;
+  c.appendChild(el('label', 'Niveau d\'essence au retour'));
+  var wrap = el('div', undefined, 'jauge-wrap');
+  var jHeader = el('div', undefined, 'jauge-header');
+  jHeader.appendChild(el('span', '⛽ Jauge'));
+  var jVal = el('span', niveauxEssence[niveauIdx]);
+  jHeader.appendChild(jVal);
+  wrap.appendChild(jHeader);
+
+  var slider = el('input');
+  slider.type = 'range';
+  slider.min = '0';
+  slider.max = '3';
+  slider.step = '1';
+  slider.value = String(niveauIdx);
+  slider.className = 'jauge-slider';
+  slider.oninput = function () {
+    niveauIdx = Number(slider.value);
+    jVal.textContent = niveauxEssence[niveauIdx];
+  };
+  wrap.appendChild(slider);
+
+  var jLabels = el('div', undefined, 'jauge-labels');
+  niveauxEssence.forEach(function (n) { jLabels.appendChild(el('span', n)); });
+  wrap.appendChild(jLabels);
+  c.appendChild(wrap);
+
+  // Anomalie
+  var pb = champ(c, 'Anomalie ou dégât (facultatif)', 'long');
+
+  bouton(c, 'Enregistrer le trajet', function () {
+    if (!motifVal) { message('Choisissez un motif.'); return; }
+    envoyer('trajet', {
+      vehicule: vChoisi.id,
+      motif: motifVal,
+      km: km.value,
+      niveau: niveauxEssence[niveauIdx],
+      litres: '',
+      euros: '',
+      anomalie: pb.value
+    }, function () {
+      ouvert = null;
+      message('Trajet enregistré.');
+    }, this);
   });
 }
 
