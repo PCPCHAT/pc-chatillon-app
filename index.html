@@ -725,6 +725,21 @@ function connexion() {
       .then(function (r) { jeton = garde('jeton', r.jeton); recevoir(r.etat); dessiner(); })
       .catch(function (e) { echec(e, btn); });
   });
+  bouton(c, 'Mot de passe oublié ?', function () {
+    if (!id.value.trim()) {
+      message('Saisissez d\'abord votre identifiant.');
+      id.focus();
+      return;
+    }
+    var bReset = this;
+    bReset.disabled = true;
+    appelServeur({ type: 'demandeReset', id: id.value.trim() })
+      .then(function () {
+        bReset.disabled = false;
+        message('Demande envoyée par e-mail à l\'administrateur.');
+      })
+      .catch(function (e) { echec(e, bReset); });
+  }, 'second');
   mdp.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
 }
 
@@ -811,14 +826,32 @@ function vueAlertes() {
   }
 }
 
-/* PAGE PROFIL */
+/* PAGE PROFIL (avec modification de mot de passe) */
 function vueProfil() {
   var c = carte();
   c.appendChild(el('h2', etat.moi.nom));
   var roleTxt = etat.moi.admin ? 'Administrateur' : etat.moi.chauffeur ? 'Chauffeur' : 'Secouriste';
   c.appendChild(el('p', 'Rôle : ' + roleTxt, 'gris'));
   bouton(c, '↻ Synchroniser maintenant', function () { envoyer('lire', {}, function () { message('Données à jour.'); }, this); }, 'second');
-  bouton(c, 'Se déconnecter', deconnecter, 'incident');
+
+  var cMdp = carte();
+  cMdp.appendChild(el('h2', '🔐 Modifier mon mot de passe'));
+  var anc = champ(cMdp, 'Ancien mot de passe', 'texte');
+  anc.type = 'password'; anc.autocomplete = 'current-password';
+  var nouv = champ(cMdp, 'Nouveau mot de passe', 'texte');
+  nouv.type = 'password'; nouv.autocomplete = 'new-password';
+  var conf = champ(cMdp, 'Confirmer le nouveau mot de passe', 'texte');
+  conf.type = 'password'; conf.autocomplete = 'new-password';
+  bouton(cMdp, 'Mettre à jour le mot de passe', function () {
+    if (!anc.value || !nouv.value) { message('Remplissez tous les champs.'); return; }
+    if (nouv.value !== conf.value) { message('Les nouveaux mots de passe ne correspondent pas.'); return; }
+    envoyer('changerMdp', { ancien: anc.value, nouveau: nouv.value }, function () {
+      anc.value = ''; nouv.value = ''; conf.value = '';
+      message('Mot de passe mis à jour.');
+    }, this);
+  });
+
+  bouton(zone, 'Se déconnecter', deconnecter, 'incident');
 }
 
 /* VÉHICULES */
