@@ -2,81 +2,242 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3d6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Protection Civile Châtillon</title>
 <style>
-  :root { --fond:#eef1f4; --carte:#fff; --texte:#16232f; --gris:#5a6b7a; --bleu:#0b3d6e; --orange:#c2500c; --vert:#1c7a46; --bord:#d5dde4; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--fond); color:var(--texte); font:16px/1.4 system-ui,sans-serif; }
-  header { background:var(--bleu); color:#fff; padding:14px 16px; display:flex; gap:10px; align-items:center; }
-  h1 { font-size:18px; line-height:1.2; margin:0; flex:1; min-width:0; }
-  h1 small { display:block; font-size:13px; font-weight:400; }
-  header button { width:auto; margin:0; padding:6px 10px; background:transparent; border-color:#fff; font-size:14px; }
-  header #retour { width:48px; height:48px; flex:none; padding:2px; border:0; border-radius:50%; background:#fff; }
+  :root {
+    --fond:#f0f3f7;
+    --carte:#ffffff;
+    --texte:#142230;
+    --gris:#5c6c7c;
+    --bleu:#0b3d6e;
+    --bleu-clair:#e8f0f8;
+    --orange:#d95b16;
+    --rouge:#d62828;
+    --vert:#1c7a46;
+    --bord:#dde4ec;
+    --ombre:0 2px 10px rgba(11,61,110,0.08);
+    --rayon:14px;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    margin:0;
+    background:var(--fond);
+    color:var(--texte);
+    font:16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    padding-bottom:calc(74px + env(safe-area-inset-bottom));
+  }
+
+  /* Header fixe */
+  header {
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--bleu);
+    color:#fff;
+    padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    box-shadow:0 2px 8px rgba(0,0,0,0.16);
+  }
+  h1 { font-size:18px; line-height:1.15; margin:0; flex:1; min-width:0; font-weight:700; }
+  h1 small { display:block; font-size:12px; font-weight:400; opacity:.85; margin-top:2px; }
+  header button {
+    width:auto; margin:0; padding:7px 12px;
+    background:rgba(255,255,255,0.16);
+    border:1px solid rgba(255,255,255,0.35);
+    border-radius:10px;
+    color:#fff; font-size:13px; font-weight:600;
+  }
+  header #retour {
+    width:42px; height:42px; flex:none; padding:2px;
+    border:0; border-radius:50%; background:#fff;
+    box-shadow:0 1px 4px rgba(0,0,0,0.2);
+  }
   #retour img { display:block; width:100%; height:100%; border-radius:50%; object-fit:contain; }
-  .tuiles { display:grid; margin-bottom:12px; grid-template-columns:1fr 1fr; gap:12px; }
-  .tuiles button { margin:0; min-height:130px; background:#fff; color:var(--texte); border:1px solid var(--bord); border-top:5px solid var(--bleu); border-radius:12px; }
-  .tuiles button span { display:block; font-size:38px; }
-  .tuiles button small { display:block; font-weight:400; color:var(--gris); }
-  main { padding:12px 16px 60px; max-width:600px; margin:auto; }
-  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:10px; padding:12px; margin-bottom:12px; }
-  h2 { font-size:17px; margin:0 0 4px; }
-  h3 { font-size:15px; margin:10px 0 4px; }
+
+  main { padding:14px 14px 28px; max-width:600px; margin:auto; }
+
+  /* Cartes */
+  .carte {
+    background:var(--carte);
+    border:1px solid var(--bord);
+    border-radius:var(--rayon);
+    padding:14px;
+    margin-bottom:12px;
+    box-shadow:var(--ombre);
+  }
+  h2 { font-size:17px; margin:0 0 6px; font-weight:700; }
+  h3 { font-size:14px; margin:12px 0 4px; color:var(--gris); text-transform:uppercase; letter-spacing:.03em; }
   p { margin:4px 0; white-space:pre-line; overflow-wrap:anywhere; }
+  .bonjour { font-size:15px; color:var(--gris); margin:0 0 10px 4px; font-weight:500; }
   .gris { color:var(--gris); font-size:14px; }
   .ok { color:var(--vert); font-weight:600; }
   .alerte { color:var(--orange); font-weight:600; }
-  label { display:block; margin-top:10px; font-size:14px; color:var(--gris); }
-  input, textarea, select { width:100%; padding:11px; font:inherit; background:#fff; border:1px solid var(--bord); border-radius:8px; }
-  button { font:inherit; font-weight:600; padding:12px; margin-top:10px; border-radius:8px; border:1px solid var(--bleu); background:var(--bleu); color:#fff; width:100%; }
-  button.second { background:#fff; color:var(--bleu); }
-  button.incident { background:var(--orange); border-color:var(--orange); }
-  button:disabled { opacity:.5; }
-  .ligne { display:flex; gap:8px; align-items:center; border-top:1px solid var(--bord); padding:8px 0; }
-  .ligne span { flex:1; min-width:0; overflow-wrap:anywhere; }
-  .ligne input { width:80px; }
-  .ligne input[type=checkbox] { width:26px; height:26px; flex:none; }
-  .ligne label { flex:1; min-width:0; margin:0; font-size:16px; color:var(--texte); overflow-wrap:anywhere; }
-  .boite { border:2px solid var(--bleu); border-radius:10px; margin:14px 0; padding:0 8px 4px; }
-  .boite .titre { background:var(--bleu); color:#fff; margin:0 -8px; padding:8px 10px; border-radius:7px 7px 0 0; font-size:17px; }
-  .boite .titre small { display:block; font-size:13px; opacity:.85; }
-  .boite.dedans { border-color:var(--orange); background:#fff6ef; margin:10px 0; }
-  .boite.dedans .titre { background:var(--orange); font-size:16px; }
+
+  /* Tuiles d'accueil */
+  .tuiles { display:grid; margin-bottom:12px; grid-template-columns:1fr 1fr; gap:12px; }
+  .tuiles button {
+    position:relative;
+    margin:0;
+    min-height:118px;
+    background:#fff;
+    color:var(--texte);
+    border:1px solid var(--bord);
+    border-radius:var(--rayon);
+    box-shadow:var(--ombre);
+    padding:14px 10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    transition:transform .08s ease;
+  }
+  .tuiles button:active { transform:scale(0.97); background:var(--bleu-clair); }
+  .tuiles button .icone { display:block; font-size:32px; line-height:1; margin-bottom:2px; }
+  .tuiles button strong { font-size:15px; font-weight:700; }
+  .tuiles button small { display:block; font-weight:400; color:var(--gris); font-size:12px; }
+  .badge {
+    position:absolute; top:8px; right:8px;
+    background:var(--rouge); color:#fff;
+    font-size:11px; font-weight:700;
+    min-width:22px; height:22px; padding:0 6px;
+    border-radius:999px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 1px 4px rgba(214,40,40,0.4);
+  }
+  .badge.orange { background:var(--orange); }
+
+  /* Formulaires et boutons */
+  label { display:block; margin-top:12px; font-size:13px; font-weight:600; color:var(--gris); }
+  input, textarea, select {
+    width:100%; padding:12px; margin-top:4px;
+    font:inherit; background:#fff; color:var(--texte);
+    border:1px solid var(--bord); border-radius:10px;
+  }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--bleu); box-shadow:0 0 0 3px rgba(11,61,110,0.12); }
+  button {
+    font:inherit; font-weight:600; padding:13px 14px; margin-top:10px;
+    border-radius:12px; border:1px solid var(--bleu);
+    background:var(--bleu); color:#fff; width:100%;
+    cursor:pointer; transition:transform .08s ease, opacity .15s ease;
+  }
+  button:active { transform:scale(0.98); }
+  button.second { background:#fff; color:var(--bleu); border-color:var(--bord); }
+  button.incident { background:var(--orange); border-color:var(--orange); box-shadow:0 3px 10px rgba(217,91,22,0.28); }
+  button:disabled { opacity:.55; cursor:default; }
+
+  /* Lignes & listes */
+  .ligne { display:flex; gap:10px; align-items:center; border-top:1px solid var(--bord); padding:10px 0; }
+  .ligne span { flex:1; min-width:0; overflow-wrap:anywhere; font-size:15px; }
+  .ligne input { width:80px; margin-top:0; }
+  .ligne input[type=checkbox] { width:26px; height:26px; flex:none; accent-color:var(--bleu); }
+  .ligne label { flex:1; min-width:0; margin:0; font-size:15px; font-weight:500; color:var(--texte); overflow-wrap:anywhere; }
+  .ligne button { width:auto; flex:none; margin:0; padding:8px 12px; font-size:14px; border-radius:10px; }
+
+  .boite { border:2px solid var(--bleu); border-radius:12px; margin:14px 0; padding:0 10px 6px; overflow:hidden; }
+  .boite .titre { background:var(--bleu); color:#fff; margin:0 -10px; padding:9px 12px; font-size:16px; }
+  .boite .titre small { display:block; font-size:12px; opacity:.85; font-weight:400; }
+  .boite.dedans { border-color:var(--orange); background:#fff8f3; margin:10px 0; }
+  .boite.dedans .titre { background:var(--orange); font-size:15px; }
   .boite .titre + .ligne { border-top:0; }
-  .ligne button { width:auto; flex:none; margin:0; padding:10px; }
-  .pastille { display:inline-block; width:14px; height:14px; flex:none; border-radius:50%; margin-right:8px; background:#9aa7b3; }
+
+  .pastille { display:inline-block; width:12px; height:12px; flex:none; border-radius:50%; margin-right:6px; background:#9aa7b3; vertical-align:middle; }
   .pastille.ok { background:#1e9e55; }
   .pastille.bientot { background:#f08c00; }
-  .pastille.perime { background:#d62828; }
+  .pastille.perime { background:var(--rouge); }
   .conso { border-top:1px solid var(--bord); padding-bottom:10px; }
   .conso .ligne { border-top:0; }
   .conso .ligne span, .carte > .ligne span { white-space:pre-line; }
   .actions { display:flex; gap:8px; }
   .actions button { flex:1; }
-  #message { position:fixed; bottom:12px; left:12px; right:12px; background:var(--texte); color:#fff; padding:12px; border-radius:8px; }
+
+  /* Écran de connexion */
+  .login-card { margin-top:24px; text-align:center; padding:24px 18px; }
+  .login-card img { width:76px; height:76px; border-radius:50%; object-fit:contain; margin-bottom:10px; }
+  .login-card label { text-align:left; }
+
+  /* Barre de navigation fixe en bas */
+  nav#tabbar {
+    position:fixed; bottom:0; left:0; right:0; z-index:20;
+    background:#fff;
+    border-top:1px solid var(--bord);
+    display:flex;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow:0 -2px 10px rgba(0,0,0,0.06);
+  }
+  nav#tabbar button {
+    flex:1; margin:0; padding:6px 2px;
+    background:transparent; border:0; border-radius:10px;
+    color:var(--gris); font-size:11px; font-weight:600;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  nav#tabbar button .nav-ico { font-size:21px; line-height:1.1; }
+  nav#tabbar button.actif { color:var(--bleu); background:var(--bleu-clair); }
+  nav#tabbar button.tab-inc { color:var(--orange); }
+  nav#tabbar button.tab-inc.actif { background:#fff0e6; }
+
+  /* Message toast */
+  #message {
+    position:fixed; bottom:calc(82px + env(safe-area-inset-bottom));
+    left:14px; right:14px; z-index:30;
+    background:#142230; color:#fff;
+    padding:12px 16px; border-radius:12px;
+    font-size:14px; font-weight:500;
+    box-shadow:0 6px 20px rgba(0,0,0,0.25);
+    text-align:center;
+  }
+
+  /* Spinner de chargement */
+  #chargement {
+    position:fixed; inset:0; z-index:40;
+    background:rgba(240,243,247,0.7);
+    backdrop-filter:blur(2px);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    color:var(--bleu); font-weight:600; font-size:14px;
+  }
+  .spinner {
+    width:36px; height:36px;
+    border:4px solid var(--bord);
+    border-top-color:var(--bleu);
+    border-radius:50%;
+    animation:tourne .7s linear infinite;
+  }
+  @keyframes tourne { to { transform:rotate(360deg); } }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <header>
-  <button type="button" id="retour" aria-label="Accueil"><img src="icon.png" alt="Protection Civile, retour à l'accueil"></button>
+  <button type="button" id="retour" aria-label="Accueil"><img src="icon.png" alt="Protection Civile"></button>
   <button type="button" id="precedent" hidden>← Retour</button>
   <h1>Protection Civile<small>Antenne de Châtillon</small></h1>
-  <button type="button" id="sortir" hidden>Déconnexion</button>
+  <button type="button" id="sortir" hidden>Sortir</button>
 </header>
 <main id="zone"></main>
+<nav id="tabbar" hidden></nav>
+<div id="chargement" hidden><div class="spinner"></div><span>Chargement…</span></div>
 <div id="message" role="status" hidden></div>
 <script>
 var API_URL = 'https://script.google.com/a/macros/protectioncivile-chatillon.org/s/AKfycbxbZtdHw05xVcxjzQLaXt4pU8xs40JUm6vM7ZA02JGd8yXntbvJ_tkLFvhXlOoxQIZmzQ/exec';
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+
+function montrerChargement(actif) {
+  document.getElementById('chargement').hidden = !actif;
 }
 
 function appelServeur(payload) {
+  montrerChargement(true);
   return fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -84,8 +245,13 @@ function appelServeur(payload) {
   })
   .then(function (r) { return r.json(); })
   .then(function (res) {
+    montrerChargement(false);
     if (!res.ok) throw new Error(res.error || 'Erreur serveur');
     return res.data;
+  })
+  .catch(function (err) {
+    montrerChargement(false);
+    throw err;
   });
 }
 
@@ -126,7 +292,7 @@ function bouton(parent, texte, action, classe) {
 function message(t) {
   var m = document.getElementById('message');
   m.textContent = t; m.hidden = false;
-  clearTimeout(m.minuteur); m.minuteur = setTimeout(function () { m.hidden = true; }, 5000);
+  clearTimeout(m.minuteur); m.minuteur = setTimeout(function () { m.hidden = true; }, 4500);
 }
 function echec(e, btn) {
   if (btn) btn.disabled = false;
@@ -135,9 +301,7 @@ function echec(e, btn) {
   else if (etat || !jeton) message(t);
   else erreur(t);
 }
-function recevoir(r) {
-  etat = r;
-}
+function recevoir(r) { etat = r; }
 function envoyer(action, donnees, apres, btn) {
   if (btn) btn.disabled = true;
   appelServeur({ type: 'api', jeton: jeton, action: action, donnees: donnees })
@@ -168,16 +332,44 @@ document.getElementById('precedent').onclick = revenir;
 document.getElementById('retour').onclick = function () { pileVues = []; vue = 'accueil'; ouvert = null; dessiner(); };
 document.getElementById('sortir').onclick = deconnecter;
 
+function dessinerTabbar() {
+  var nav = document.getElementById('tabbar');
+  nav.textContent = '';
+  if (!etat) { nav.hidden = true; return; }
+  nav.hidden = false;
+
+  var onglets = [['accueil', '🏠', 'Accueil']];
+  if (etat.moi.chauffeur || etat.moi.admin) onglets.push(['carnet', '🚑', 'Véhicules']);
+  onglets.push(['lots', '🎒', 'Matériel']);
+  onglets.push(['incident', '⚠️', 'Incident', 'tab-inc']);
+  if (etat.moi.admin) onglets.push(['listeIncidents', '📋', 'Incidents']);
+
+  onglets.forEach(function (t) {
+    var b = el('button', undefined, (t[3] || '') + (vue === t[0] ? ' actif' : ''));
+    b.type = 'button';
+    b.appendChild(el('span', t[1], 'nav-ico'));
+    b.appendChild(el('span', t[2]));
+    b.onclick = function () {
+      if (t[0] === 'accueil') { pileVues = []; vue = 'accueil'; ouvert = null; dessiner(); window.scrollTo(0, 0); }
+      else allerA(t[0], null);
+    };
+    nav.appendChild(b);
+  });
+}
+
 function erreur(t) {
   zone.textContent = '';
   var c = carte();
   c.appendChild(el('p', 'Chargement impossible : ' + t, 'alerte'));
   bouton(c, 'Réessayer', function () { envoyer('lire', {}, null, this); });
+  dessinerTabbar();
 }
+
 function dessiner() {
   zone.textContent = '';
   document.getElementById('sortir').hidden = !etat || vue !== 'accueil';
   document.getElementById('precedent').hidden = !etat || vue === 'accueil';
+  dessinerTabbar();
   if (!etat) return connexion();
   ({
     accueil: accueil,
@@ -197,7 +389,13 @@ function dessiner() {
 }
 
 function connexion() {
-  var c = carte(), id = champ(c, 'Identifiant', 'texte'), mdp = champ(c, 'Mot de passe', 'texte');
+  var c = el('div', undefined, 'carte login-card');
+  zone.appendChild(c);
+  var logo = el('img'); logo.src = 'icon.png'; logo.alt = 'Protection Civile';
+  c.appendChild(logo);
+  c.appendChild(el('h2', 'Protection Civile'));
+  c.appendChild(el('p', 'Antenne de Châtillon', 'gris'));
+  var id = champ(c, 'Identifiant', 'texte'), mdp = champ(c, 'Mot de passe', 'texte');
   id.autocapitalize = 'none'; id.autocomplete = 'username';
   mdp.type = 'password'; mdp.autocomplete = 'current-password';
   var btn = bouton(c, 'Se connecter', function () {
@@ -229,7 +427,7 @@ function alertes(type) {
 }
 function resume(type) {
   var n = alertes(type).length;
-  return n ? n + ' alerte(s)' : 'Péremptions';
+  return n ? n + ' alerte(s)' : 'À jour';
 }
 
 function rapport() {
@@ -249,7 +447,7 @@ function rapport() {
     siens.forEach(function (a) {
       var l = el('div', undefined, 'ligne');
       l.appendChild(pastille(a.c.statut));
-      l.appendChild(el('span', a.c.nom + '\n' + a.e.nom + ', ' + a.c.affichage));
+      l.appendChild(el('span', a.c.nom + '\n' + a.e.nom + ' — ' + a.c.affichage));
       bouton(l, 'Voir', function () { allerA(a.e.type, a.e.id); }, 'second');
       c.appendChild(l);
     });
@@ -351,25 +549,29 @@ function equipements(type) {
 }
 
 function accueil() {
-  zone.appendChild(el('p', 'Bonjour ' + etat.moi.nom));
+  zone.appendChild(el('p', 'Bonjour ' + etat.moi.nom, 'bonjour'));
   rapport();
   if (etat.moi.admin) rapportEntretien();
   var grille = el('div', undefined, 'tuiles');
   zone.appendChild(grille);
   var incomplets = etat.lots.filter(function (l) { return l.dernier && l.dernier.etat === 'Manquant'; }).length;
   var entretiensUrgents = (etat.entretiens || []).filter(function (e) { return e.statut === 'a_faire' && e.alerte !== 'ok'; }).length;
+  var nbInc = (etat.incidents || []).length;
+  var nbElec = alertes('electronique').length;
+  var nbKit = alertes('kit').length;
 
-  [['carnet', '🚑', 'Véhicules', etat.anomalies.length ? etat.anomalies.length + ' anomalie(s)' : 'Noter un trajet'],
-   ['historique', '📒', 'Trajets', 'Historique'],
-   ['entretien', '🔧', 'Entretien', entretiensUrgents ? entretiensUrgents + ' échéance(s)' : 'Carnet d\'entretien'],
-   ['listeIncidents', '📋', 'Suivi incidents', (etat.incidents || []).length + ' déclaré(s)'],
-   ['lots', '🎒', 'Matériel', incomplets ? incomplets + ' lot(s) incomplet(s)' : 'Inventaires'],
-   ['electronique', '🔋', 'Électronique', resume('electronique')],
-   ['kit', '🧰', 'Kits', resume('kit')]].forEach(function (t) {
+  [['carnet', '🚑', 'Véhicules', etat.anomalies.length ? etat.anomalies.length + ' anomalie(s)' : 'Noter un trajet', etat.anomalies.length, 'orange'],
+   ['historique', '📒', 'Trajets', 'Historique', 0, ''],
+   ['entretien', '🔧', 'Entretien', entretiensUrgents ? entretiensUrgents + ' échéance(s)' : 'Carnet d\'entretien', entretiensUrgents, ''],
+   ['listeIncidents', '📋', 'Suivi incidents', nbInc + ' déclaré(s)', nbInc, 'orange'],
+   ['lots', '🎒', 'Matériel', incomplets ? incomplets + ' incomplet(s)' : 'Inventaires', incomplets, 'orange'],
+   ['electronique', '🔋', 'Électronique', resume('electronique'), nbElec, ''],
+   ['kit', '🧰', 'Kits', resume('kit'), nbKit, '']].forEach(function (t) {
     if (t[0] === 'carnet' && !etat.moi.chauffeur && !etat.moi.admin) return;
     if ((t[0] === 'historique' || t[0] === 'entretien' || t[0] === 'listeIncidents') && !etat.moi.admin) return;
     var b = bouton(grille, '', function () { allerA(t[0], null); });
-    b.appendChild(el('span', t[1]));
+    if (t[4] > 0) b.appendChild(el('span', String(t[4]), 'badge ' + t[5]));
+    b.appendChild(el('span', t[1], 'icone'));
     b.appendChild(el('strong', t[2]));
     b.appendChild(el('small', t[3]));
   });
@@ -612,7 +814,7 @@ function incident() {
       message('Incident signalé et e-mail envoyé.');
       revenir();
     }, btn);
-  });
+  }, 'incident');
 }
 
 function listeIncidents() {
