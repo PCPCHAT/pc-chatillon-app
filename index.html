@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3d6e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Protection Civile Châtillon</title>
+<style>
+  :root { --fond:#eef1f4; --carte:#fff; --texte:#16232f; --gris:#5a6b7a; --bleu:#0b3d6e; --orange:#c2500c; --vert:#1c7a46; --bord:#d5dde4; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--texte); font:16px/1.4 system-ui,sans-serif; }
+  header { background:var(--bleu); color:#fff; padding:14px 16px; display:flex; gap:10px; align-items:center; }
+  h1 { font-size:18px; line-height:1.2; margin:0; flex:1; min-width:0; }
+  h1 small { display:block; font-size:13px; font-weight:400; }
+  header button { width:auto; margin:0; padding:6px 10px; background:transparent; border-color:#fff; font-size:14px; }
+  header #retour { width:48px; height:48px; flex:none; padding:2px; border:0; border-radius:50%; background:#fff; }
+  #retour img { display:block; width:100%; height:100%; border-radius:50%; object-fit:contain; }
+  .tuiles { display:grid; margin-bottom:12px; grid-template-columns:1fr 1fr; gap:12px; }
+  .tuiles button { margin:0; min-height:130px; background:#fff; color:var(--texte); border:1px solid var(--bord); border-top:5px solid var(--bleu); border-radius:12px; }
+  .tuiles button span { display:block; font-size:38px; }
+  .tuiles button small { display:block; font-weight:400; color:var(--gris); }
+  main { padding:12px 16px 60px; max-width:600px; margin:auto; }
+  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:10px; padding:12px; margin-bottom:12px; }
+  h2 { font-size:17px; margin:0 0 4px; }
+  h3 { font-size:15px; margin:10px 0 4px; }
+  p { margin:4px 0; white-space:pre-line; overflow-wrap:anywhere; }
+  .gris { color:var(--gris); font-size:14px; }
+  .ok { color:var(--vert); font-weight:600; }
+  .alerte { color:var(--orange); font-weight:600; }
+  label { display:block; margin-top:10px; font-size:14px; color:var(--gris); }
+  input, textarea, select { width:100%; padding:11px; font:inherit; background:#fff; border:1px solid var(--bord); border-radius:8px; }
+  button { font:inherit; font-weight:600; padding:12px; margin-top:10px; border-radius:8px; border:1px solid var(--bleu); background:var(--bleu); color:#fff; width:100%; }
+  button.second { background:#fff; color:var(--bleu); }
+  button.incident { background:var(--orange); border-color:var(--orange); }
+  button:disabled { opacity:.5; }
+  .ligne { display:flex; gap:8px; align-items:center; border-top:1px solid var(--bord); padding:8px 0; }
+  .ligne span { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .ligne input { width:80px; }
+  .ligne input[type=checkbox] { width:26px; height:26px; flex:none; }
+  .ligne label { flex:1; min-width:0; margin:0; font-size:16px; color:var(--texte); overflow-wrap:anywhere; }
+  .boite { border:2px solid var(--bleu); border-radius:10px; margin:14px 0; padding:0 8px 4px; }
+  .boite .titre { background:var(--bleu); color:#fff; margin:0 -8px; padding:8px 10px; border-radius:7px 7px 0 0; font-size:17px; }
+  .boite .titre small { display:block; font-size:13px; opacity:.85; }
+  .boite.dedans { border-color:var(--orange); background:#fff6ef; margin:10px 0; }
+  .boite.dedans .titre { background:var(--orange); font-size:16px; }
+  .boite .titre + .ligne { border-top:0; }
+  .ligne button { width:auto; flex:none; margin:0; padding:10px; }
+  .pastille { display:inline-block; width:14px; height:14px; flex:none; border-radius:50%; margin-right:8px; background:#9aa7b3; }
+  .pastille.ok { background:#1e9e55; }
+  .pastille.bientot { background:#f08c00; }
+  .pastille.perime { background:#d62828; }
+  .conso { border-top:1px solid var(--bord); padding-bottom:10px; }
+  .conso .ligne { border-top:0; }
+  .conso .ligne span, .carte > .ligne span { white-space:pre-line; }
+  .actions { display:flex; gap:8px; }
+  .actions button { flex:1; }
+  #message { position:fixed; bottom:12px; left:12px; right:12px; background:var(--texte); color:#fff; padding:12px; border-radius:8px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <button type="button" id="retour" aria-label="Accueil"><img src="icon.png" alt="Protection Civile, retour à l'accueil"></button>
+  <button type="button" id="precedent" hidden>← Retour</button>
+  <h1>Protection Civile<small>Antenne de Châtillon</small></h1>
+  <button type="button" id="sortir" hidden>Déconnexion</button>
+</header>
+<main id="zone"></main>
+<div id="message" role="status" hidden></div>
+<script>
+var API_URL = https://script.google.com/a/macros/protectioncivile-chatillon.org/s/AKfycbxbZtdHw05xVcxjzQLaXt4pU8xs40JUm6vM7ZA02JGd8yXntbvJ_tkLFvhXlOoxQIZmzQ/exec;
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+
+function appelServeur(payload) {
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  })
+  .then(function (r) { return r.json(); })
+  .then(function (res) {
+    if (!res.ok) throw new Error(res.error || 'Erreur serveur');
+    return res.data;
+  });
+}
+
+var etat = null, vue = 'accueil', ouvert = null, completion = false, jeton = garde('jeton');
+var pileVues = [];
+var zone = document.getElementById('zone');
+
+function garde(k, v) {
+  try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) {}
+  return v || '';
+}
+function el(tag, texte, classe) {
+  var e = document.createElement(tag);
+  if (texte !== undefined) e.textContent = texte;
+  if (classe) e.className = classe;
+  return e;
+}
+function carte() { var c = el('div', undefined, 'carte'); zone.appendChild(c); return c; }
+function champ(parent, libelle, type, valeur) {
+  var l = el('label', libelle), i = el(type === 'long' ? 'textarea' : 'input');
+  if (type === 'nombre') i.inputMode = 'decimal';
+  i.value = valeur || '';
+  l.appendChild(i); parent.appendChild(l);
+  return i;
+}
+function liste(parent, libelle, choix, valeur, invite) {
+  var l = el('label', libelle), s = el('select');
+  [''].concat(choix).forEach(function (n) {
+    var o = el('option', n || invite); o.value = n; s.appendChild(o);
+  });
+  s.value = choix.indexOf(valeur) < 0 ? '' : valeur;
+  l.appendChild(s); parent.appendChild(l);
+  return s;
+}
+function bouton(parent, texte, action, classe) {
+  var b = el('button', texte, classe); b.type = 'button'; b.onclick = action; parent.appendChild(b); return b;
+}
+function message(t) {
+  var m = document.getElementById('message');
+  m.textContent = t; m.hidden = false;
+  clearTimeout(m.minuteur); m.minuteur = setTimeout(function () { m.hidden = true; }, 5000);
+}
+function echec(e, btn) {
+  if (btn) btn.disabled = false;
+  var t = (e.message || String(e)).replace(/^Error: /, '');
+  if (/SESSION$/.test(t)) { deconnecter(); message('Veuillez vous reconnecter.'); }
+  else if (etat || !jeton) message(t);
+  else erreur(t);
+}
+function recevoir(r) {
+  etat = r;
+}
+function envoyer(action, donnees, apres, btn) {
+  if (btn) btn.disabled = true;
+  appelServeur({ type: 'api', jeton: jeton, action: action, donnees: donnees })
+    .then(function (r) { recevoir(r); if (apres) apres(); dessiner(); })
+    .catch(function (e) { echec(e, btn); });
+}
+function deconnecter() {
+  jeton = garde('jeton', ''); etat = null; vue = 'accueil'; ouvert = null; pileVues = []; dessiner();
+}
+
+function allerA(nouvelleVue, idOuvert) {
+  pileVues.push({ vue: vue, ouvert: ouvert, completion: completion });
+  vue = nouvelleVue;
+  ouvert = idOuvert !== undefined ? idOuvert : null;
+  dessiner();
+  window.scrollTo(0, 0);
+}
+function revenir() {
+  if (!pileVues.length) { vue = 'accueil'; ouvert = null; }
+  else {
+    var prec = pileVues.pop();
+    vue = prec.vue; ouvert = prec.ouvert; completion = prec.completion;
+  }
+  dessiner();
+  window.scrollTo(0, 0);
+}
+document.getElementById('precedent').onclick = revenir;
+document.getElementById('retour').onclick = function () { pileVues = []; vue = 'accueil'; ouvert = null; dessiner(); };
+document.getElementById('sortir').onclick = deconnecter;
+
+function erreur(t) {
+  zone.textContent = '';
+  var c = carte();
+  c.appendChild(el('p', 'Chargement impossible : ' + t, 'alerte'));
+  bouton(c, 'Réessayer', function () { envoyer('lire', {}, null, this); });
+}
+function dessiner() {
+  zone.textContent = '';
+  document.getElementById('sortir').hidden = !etat || vue !== 'accueil';
+  document.getElementById('precedent').hidden = !etat || vue === 'accueil';
+  if (!etat) return connexion();
+  ({
+    accueil: accueil,
+    carnet: carnet,
+    historique: historique,
+    entretien: entretien,
+    incident: incident,
+    listeIncidents: listeIncidents,
+    lots: lots,
+    electronique: function () { equipements('electronique'); },
+    kit: function () { equipements('kit'); }
+  })[vue]();
+  if (vue === 'accueil') {
+    bouton(zone, '⚠️ Signaler un incident', function () { allerA('incident', null); }, 'incident');
+  }
+  bouton(zone, 'Actualiser', function () { envoyer('lire', {}, null, this); }, 'second');
+}
+
+function connexion() {
+  var c = carte(), id = champ(c, 'Identifiant', 'texte'), mdp = champ(c, 'Mot de passe', 'texte');
+  id.autocapitalize = 'none'; id.autocomplete = 'username';
+  mdp.type = 'password'; mdp.autocomplete = 'current-password';
+  var btn = bouton(c, 'Se connecter', function () {
+    btn.disabled = true;
+    appelServeur({ type: 'connexion', id: id.value, mdp: mdp.value })
+      .then(function (r) { jeton = garde('jeton', r.jeton); recevoir(r.etat); dessiner(); })
+      .catch(function (e) { echec(e, btn); });
+  });
+  mdp.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
+}
+
+var LIBELLES = { perime: 'Périmé', bientot: 'Expire sous 30 jours', ok: 'À jour', vide: 'Aucun consommable' };
+function pastille(statut) {
+  var p = el('i', undefined, 'pastille ' + statut);
+  p.setAttribute('role', 'img'); p.setAttribute('aria-label', LIBELLES[statut] || '');
+  return p;
+}
+function pire(consommables) {
+  var s = consommables.map(function (c) { return c.statut; });
+  return s.indexOf('perime') >= 0 ? 'perime' : s.indexOf('bientot') >= 0 ? 'bientot' : s.length ? 'ok' : 'vide';
+}
+function alertes(type) {
+  var liste = [];
+  etat.equipements.forEach(function (e) {
+    if (type && e.type !== type) return;
+    e.consommables.forEach(function (c) { if (c.statut !== 'ok') liste.push({ e: e, c: c }); });
+  });
+  return liste.sort(function (a, b) { return a.c.date.localeCompare(b.c.date); });
+}
+function resume(type) {
+  var n = alertes(type).length;
+  return n ? n + ' alerte(s)' : 'Péremptions';
+}
+
+function rapport() {
+  var c = carte(), liste = alertes();
+  c.appendChild(el('h2', 'Péremptions'));
+  if (!liste.length) {
+    var tous = [];
+    etat.equipements.forEach(function (e) { tous = tous.concat(e.consommables); });
+    var p = el('p', tous.length ? 'Rien de périmé ni à expirer sous 30 jours.' : 'Aucune date enregistrée.');
+    if (tous.length) p.insertBefore(pastille('ok'), p.firstChild);
+    c.appendChild(p);
+  }
+  [['perime', 'Périmés'], ['bientot', 'Expirent sous 30 jours']].forEach(function (groupe) {
+    var siens = liste.filter(function (a) { return a.c.statut === groupe[0]; });
+    if (!siens.length) return;
+    c.appendChild(el('h3', groupe[1] + ' (' + siens.length + ')'));
+    siens.forEach(function (a) {
+      var l = el('div', undefined, 'ligne');
+      l.appendChild(pastille(a.c.statut));
+      l.appendChild(el('span', a.c.nom + '\n' + a.e.nom + ', ' + a.c.affichage));
+      bouton(l, 'Voir', function () { allerA(a.e.type, a.e.id); }, 'second');
+      c.appendChild(l);
+    });
+  });
+}
+
+function rapportEntretien() {
+  var c = carte();
+  var urgents = (etat.entretiens || []).filter(function (e) { return e.statut === 'a_faire' && e.alerte !== 'ok'; });
+  c.appendChild(el('h2', 'Échéances d\'entretien'));
+  if (!urgents.length) {
+    var p = el('p', 'Aucune échéance dépassée ou à venir.');
+    p.insertBefore(pastille('ok'), p.firstChild);
+    c.appendChild(p);
+    return;
+  }
+  [['perime', 'Dépassées'], ['bientot', 'À venir (30 j / 1 000 km)']].forEach(function (groupe) {
+    var siens = urgents.filter(function (e) { return e.alerte === groupe[0]; });
+    if (!siens.length) return;
+    c.appendChild(el('h3', groupe[1] + ' (' + siens.length + ')'));
+    siens.forEach(function (e) {
+      var l = el('div', undefined, 'ligne');
+      l.appendChild(pastille(e.alerte));
+      var info = e.intitule + '\n' + e.vehicule;
+      if (e.dateEchAff) info += ' — ' + e.dateEchAff;
+      if (e.kmEch !== null) info += ' (' + e.kmEch + ' km)';
+      l.appendChild(el('span', info));
+      bouton(l, 'Voir', function () { allerA('entretien', null); }, 'second');
+      c.appendChild(l);
+    });
+  });
+}
+
+function supprimer(parent, libelle, action, donnees, apres) {
+  var minuteur;
+  var b = bouton(parent, libelle, function () {
+    if (b.textContent === libelle) {
+      b.textContent = 'Confirmer ?';
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function () { b.textContent = libelle; }, 4000);
+      return;
+    }
+    clearTimeout(minuteur);
+    envoyer(action, donnees, apres, b);
+  }, 'second');
+  return b;
+}
+
+function champDate(parent, libelle, valeur) {
+  var i = champ(parent, libelle, 'texte'); i.type = 'date'; i.value = valeur || '';
+  return i;
+}
+
+function equipements(type) {
+  var mot = type === 'kit' ? 'kit' : 'matériel électronique';
+  var les = etat.equipements.filter(function (e) { return e.type === type; });
+  var choisi = les.filter(function (e) { return e.id === ouvert; })[0];
+  if (!choisi) {
+    zone.appendChild(el('h2', type === 'kit' ? 'Kits' : 'Électronique'));
+    if (!les.length) carte().appendChild(el('p', 'Rien pour le moment.'));
+    les.forEach(function (e) {
+      var c = carte(), statut = pire(e.consommables), titre = el('h2', e.nom);
+      titre.insertBefore(pastille(statut), titre.firstChild);
+      c.appendChild(titre);
+      c.appendChild(el('p', LIBELLES[statut], 'gris'));
+      bouton(c, 'Voir les dates (' + e.consommables.length + ')', function () { ouvert = e.id; dessiner(); });
+    });
+    if (etat.moi.admin) {
+      var a = carte(), nouveau = champ(a, 'Nouveau ' + mot + ' : nom', 'texte');
+      bouton(a, 'Ajouter', function () { envoyer('ajouterEquipement', { type: type, nom: nouveau.value }, null, this); });
+    }
+    return;
+  }
+  bouton(zone, 'Retour à la liste', function () { ouvert = null; dessiner(); }, 'second');
+  var c = carte(), titre = el('h2', choisi.nom);
+  titre.insertBefore(pastille(pire(choisi.consommables)), titre.firstChild);
+  c.appendChild(titre);
+  if (!choisi.consommables.length) c.appendChild(el('p', 'Aucun consommable.', 'gris'));
+  choisi.consommables.forEach(function (k) {
+    var bloc = el('div', undefined, 'conso'), l = el('div', undefined, 'ligne');
+    l.appendChild(pastille(k.statut));
+    l.appendChild(el('span', k.nom + '\nPéremption : ' + k.affichage));
+    bloc.appendChild(l);
+    if (etat.moi.admin) {
+      var date = champDate(bloc, 'Nouvelle date de péremption', k.date);
+      var actions = el('div', undefined, 'actions');
+      bouton(actions, 'Mettre à jour', function () {
+        envoyer('daterConsommable', { id: k.id, date: date.value }, function () { message('Date mise à jour.'); }, this);
+      });
+      supprimer(actions, 'Supprimer', 'retirerConsommable', { id: k.id });
+      bloc.appendChild(actions);
+    }
+    c.appendChild(bloc);
+  });
+  if (!etat.moi.admin) return;
+  var a = carte(), nom = champ(a, 'Nouveau consommable', 'texte'), date = champDate(a, 'Date de péremption');
+  bouton(a, 'Ajouter', function () { envoyer('ajouterConsommable', { equipement: choisi.id, nom: nom.value, date: date.value }, null, this); });
+  supprimer(zone, 'Supprimer ce ' + mot, 'retirerEquipement', { id: choisi.id }, function () { ouvert = null; });
+}
+
+function accueil() {
+  zone.appendChild(el('p', 'Bonjour ' + etat.moi.nom));
+  rapport();
+  if (etat.moi.admin) rapportEntretien();
+  var grille = el('div', undefined, 'tuiles');
+  zone.appendChild(grille);
+  var incomplets = etat.lots.filter(function (l) { return l.dernier && l.dernier.etat === 'Manquant'; }).length;
+  var entretiensUrgents = (etat.entretiens || []).filter(function (e) { return e.statut === 'a_faire' && e.alerte !== 'ok'; }).length;
+
+  [['carnet', '🚑', 'Véhicules', etat.anomalies.length ? etat.anomalies.length + ' anomalie(s)' : 'Noter un trajet'],
+   ['historique', '📒', 'Trajets', 'Historique'],
+   ['entretien', '🔧', 'Entretien', entretiensUrgents ? entretiensUrgents + ' échéance(s)' : 'Carnet d\'entretien'],
+   ['listeIncidents', '📋', 'Suivi incidents', (etat.incidents || []).length + ' déclaré(s)'],
+   ['lots', '🎒', 'Matériel', incomplets ? incomplets + ' lot(s) incomplet(s)' : 'Inventaires'],
+   ['electronique', '🔋', 'Électronique', resume('electronique')],
+   ['kit', '🧰', 'Kits', resume('kit')]].forEach(function (t) {
+    if (t[0] === 'carnet' && !etat.moi.chauffeur && !etat.moi.admin) return;
+    if ((t[0] === 'historique' || t[0] === 'entretien' || t[0] === 'listeIncidents') && !etat.moi.admin) return;
+    var b = bouton(grille, '', function () { allerA(t[0], null); });
+    b.appendChild(el('span', t[1]));
+    b.appendChild(el('strong', t[2]));
+    b.appendChild(el('small', t[3]));
+  });
+}
+
+function carnet() {
+  etat.vehicules.forEach(function (v) {
+    var c = carte();
+    c.appendChild(el('h2', v.nom + (v.immat ? ' (' + v.immat + ')' : '')));
+    c.appendChild(el('p', 'Dernier kilométrage : ' + (v.km || 'non renseigné'), 'gris'));
+    if (v.essence) c.appendChild(el('p', 'Essence : ' + v.essence, 'gris'));
+    etat.anomalies.filter(function (a) { return a.vehicule === v.nom; }).forEach(function (a) {
+      var l = el('div', undefined, 'ligne');
+      l.appendChild(el('span', a.anomalie, 'alerte'));
+      if (etat.moi.admin) {
+        bouton(l, 'Réglée', function () { envoyer('regler', { id: a.id }, null, this); }, 'second');
+      }
+      c.appendChild(l);
+    });
+    if (!etat.moi.chauffeur) return;
+    if (ouvert !== v.id) {
+      bouton(c, 'Noter un trajet', function () { ouvert = v.id; dessiner(); });
+      return;
+    }
+    c.appendChild(el('p', 'Chauffeur : ' + etat.moi.nom));
+    var motif = liste(c, 'Motif', etat.motifs, '', 'Choisir un motif'),
+        km = champ(c, 'Kilométrage à l\'arrivée', 'nombre'),
+        niveau = liste(c, 'Niveau d\'essence', ['1/4', '1/2', '3/4', 'Plein'], '', 'Choisir le niveau'),
+        litres = champ(c, 'Carburant ajouté, en litres (facultatif)', 'nombre'),
+        euros = champ(c, 'Montant du plein, en € (facultatif)', 'nombre'),
+        pb = champ(c, 'Anomalie ou dégât (facultatif)', 'long');
+    bouton(c, 'Enregistrer', function () {
+      envoyer('trajet', { vehicule: v.id, motif: motif.value, km: km.value, niveau: niveau.value,
+        litres: litres.value, euros: euros.value, anomalie: pb.value },
+        function () { ouvert = null; message('Trajet enregistré.'); }, this);
+    });
+    bouton(c, 'Annuler', function () { ouvert = null; dessiner(); }, 'second');
+  });
+}
+
+function historique() {
+  if (!etat.trajets.length) carte().appendChild(el('p', 'Aucun trajet pour le moment.'));
+  etat.trajets.forEach(function (t) {
+    var c = carte();
+    c.appendChild(el('h2', t.vehicule + ' : ' + t.motif));
+    c.appendChild(el('p', t.chauffeur));
+    c.appendChild(el('p', t.retour + ', ' + t.kmRetour + ' km (' + (t.kmRetour - t.kmDepart) + ' km parcourus)', 'gris'));
+    if (t.litres !== '' || t.euros !== '') c.appendChild(el('p', 'Carburant : ' + (t.litres === '' ? '?' : t.litres) + ' L, ' + (t.euros === '' ? '?' : t.euros) + ' €', 'gris'));
+    if (t.essence) c.appendChild(el('p', 'Essence : ' + t.essence, 'gris'));
+    if (t.anomalie) c.appendChild(el('p', t.anomalie, 'alerte'));
+  });
+}
+
+function entretien() {
+  var aFaire = (etat.entretiens || []).filter(function (e) { return e.statut === 'a_faire'; });
+  var faits = (etat.entretiens || []).filter(function (e) { return e.statut === 'fait'; }).reverse();
+
+  var cAjout = carte();
+  cAjout.appendChild(el('h2', 'Ajouter au carnet d\'entretien'));
+  var selMode = el('select');
+  [['echeance', 'Échéance à venir'], ['fait', 'Tâche déjà réalisée']].forEach(function (m) {
+    var o = el('option', m[1]); o.value = m[0]; selMode.appendChild(o);
+  });
+  var lMode = el('label', 'Type d\'enregistrement'); lMode.appendChild(selMode); cAjout.appendChild(lMode);
+
+  var selV = el('select');
+  etat.vehicules.forEach(function (v) {
+    var o = el('option', v.nom); o.value = v.id; selV.appendChild(o);
+  });
+  var lV = el('label', 'Véhicule'); lV.appendChild(selV); cAjout.appendChild(lV);
+  var intitule = champ(cAjout, 'Intitulé (ex: Contrôle technique, Vidange)', 'texte');
+  var dateEch = champDate(cAjout, 'Date d\'échéance (facultatif)');
+  var kmEch = champ(cAjout, 'Kilométrage d\'échéance (facultatif)', 'nombre');
+  var remEch = champ(cAjout, 'Remarque (facultatif)', 'texte');
+
+  selMode.onchange = function () {
+    var fait = selMode.value === 'fait';
+    if (dateEch.parentNode && dateEch.parentNode.firstChild) {
+      dateEch.parentNode.firstChild.textContent = fait ? 'Date de réalisation' : 'Date d\'échéance (facultatif)';
+    }
+    if (kmEch.parentNode && kmEch.parentNode.firstChild) {
+      kmEch.parentNode.firstChild.textContent = fait ? 'Kilométrage réalisé (facultatif)' : 'Kilométrage d\'échéance (facultatif)';
+    }
+    if (fait && !dateEch.value) dateEch.value = new Date().toISOString().slice(0, 10);
+  };
+
+  bouton(cAjout, 'Enregistrer', function () {
+    envoyer('ajouterEntretien', {
+      mode: selMode.value,
+      vehicule: selV.value,
+      intitule: intitule.value,
+      date: dateEch.value,
+      km: kmEch.value,
+      remarque: remEch.value
+    }, function () { message(selMode.value === 'fait' ? 'Entretien réalisé enregistré.' : 'Échéance ajoutée.'); }, this);
+  });
+
+  var cAFaire = carte();
+  cAFaire.appendChild(el('h2', 'Échéances à venir (' + aFaire.length + ')'));
+  if (!aFaire.length) cAFaire.appendChild(el('p', 'Aucune échéance en attente.', 'gris'));
+  aFaire.forEach(function (e) {
+    var bloc = el('div', undefined, 'conso');
+    var l = el('div', undefined, 'ligne');
+    l.appendChild(pastille(e.alerte));
+    var infos = e.intitule + ' — ' + e.vehicule;
+    if (e.dateEchAff) infos += '\nDate : ' + e.dateEchAff;
+    if (e.kmEch !== null) infos += '\nKm prévu : ' + e.kmEch + ' km';
+    if (e.remarque) infos += '\n' + e.remarque;
+    l.appendChild(el('span', infos));
+    bloc.appendChild(l);
+
+    if (ouvert === 'realiser_' + e.id) {
+      var dFait = champDate(bloc, 'Date de réalisation', new Date().toISOString().slice(0, 10));
+      var kFait = champ(bloc, 'Kilométrage à la réalisation', 'nombre');
+      var rFait = champ(bloc, 'Remarque / compte-rendu', 'texte', e.remarque);
+      var acts = el('div', undefined, 'actions');
+      bouton(acts, 'Valider réalisé', function () {
+        envoyer('realiserEntretien', { id: e.id, date: dFait.value, km: kFait.value, remarque: rFait.value },
+          function () { ouvert = null; message('Entretien enregistré.'); }, this);
+      });
+      bouton(acts, 'Annuler', function () { ouvert = null; dessiner(); }, 'second');
+      bloc.appendChild(acts);
+    } else {
+      var acts2 = el('div', undefined, 'actions');
+      bouton(acts2, 'Inscrire réalisé', function () { ouvert = 'realiser_' + e.id; dessiner(); });
+      supprimer(acts2, 'Supprimer', 'retirerEntretien', { id: e.id });
+      bloc.appendChild(acts2);
+    }
+    cAFaire.appendChild(bloc);
+  });
+
+  var cFaits = carte();
+  cFaits.appendChild(el('h2', 'Entretiens réalisés (' + faits.length + ')'));
+  if (!faits.length) cFaits.appendChild(el('p', 'Aucun entretien réalisé pour le moment.', 'gris'));
+  faits.forEach(function (e) {
+    var l = el('div', undefined, 'ligne');
+    var txt = e.intitule + ' — ' + e.vehicule + '\nRéalisé le ' + e.dateFait;
+    if (e.kmFait !== null) txt += ' à ' + e.kmFait + ' km';
+    if (e.par) txt += ' par ' + e.par;
+    if (e.remarque) txt += '\n' + e.remarque;
+    l.appendChild(el('span', txt));
+    cFaits.appendChild(l);
+  });
+}
+
+function incident() {
+  var c = carte();
+  c.appendChild(el('h2', 'Signaler un incident'));
+  c.appendChild(el('p', 'Un e-mail sera automatiquement envoyé à tech@protectioncivile-chatillon.org.', 'gris'));
+
+  var selCat = liste(c, 'Catégorie', ['Véhicule', 'Lot', 'Matériel', 'Autre'], '', 'Choisir une catégorie');
+
+  var zoneElem = el('div');
+  c.appendChild(zoneElem);
+
+  var selElem = null;
+  var txtElem = null;
+
+  function majChoixElement() {
+    zoneElem.textContent = '';
+    selElem = null;
+    txtElem = null;
+    var cat = selCat.value;
+    if (!cat) return;
+
+    if (cat === 'Véhicule') {
+      var nomsV = (etat.vehicules || []).map(function (v) {
+        return v.nom + (v.immat ? ' (' + v.immat + ')' : '');
+      });
+      selElem = liste(zoneElem, 'Véhicule concerné', nomsV, '', 'Choisir un véhicule');
+    } else if (cat === 'Lot') {
+      var nomsL = (etat.lots || []).map(function (l) { return l.nom; });
+      selElem = liste(zoneElem, 'Lot concerné', nomsL, '', 'Choisir un lot');
+    } else if (cat === 'Matériel') {
+      var optionsMat = [];
+      (etat.lots || []).forEach(function (l) {
+        (l.materiel || []).forEach(function (m) {
+          optionsMat.push(l.nom + ' — ' + m.nom + (m.rangement ? ' (' + m.rangement + ')' : ''));
+        });
+      });
+      (etat.equipements || []).forEach(function (e) {
+        optionsMat.push((e.type === 'kit' ? 'Kit' : 'Électronique') + ' — ' + e.nom);
+      });
+      optionsMat.push('Autre (préciser)');
+      selElem = liste(zoneElem, 'Matériel concerné', optionsMat, '', 'Choisir un matériel');
+      var champAutre = champ(zoneElem, 'Préciser le matériel', 'texte');
+      champAutre.parentNode.hidden = true;
+      txtElem = champAutre;
+      selElem.onchange = function () {
+        champAutre.parentNode.hidden = selElem.value !== 'Autre (préciser)';
+        if (!champAutre.parentNode.hidden) champAutre.focus();
+      };
+    } else {
+      txtElem = champ(zoneElem, 'Élément concerné', 'texte');
+    }
+  }
+
+  selCat.onchange = majChoixElement;
+
+  var dateInc = champDate(c, 'Date de l\'incident', new Date().toISOString().slice(0, 10));
+  var activite = champ(c, 'Activité (ex: Poste de secours, Formation)', 'texte');
+  var desc = champ(c, 'Ce qui s\'est passé', 'long');
+
+  var lPhoto = el('label', 'Photo (facultatif)');
+  var photoInput = el('input');
+  photoInput.type = 'file';
+  photoInput.accept = 'image/*';
+  lPhoto.appendChild(photoInput);
+  c.appendChild(lPhoto);
+
+  var photoData = { base64: '', nom: '', type: '' };
+  photoInput.onchange = function () {
+    var f = photoInput.files && photoInput.files[0];
+    if (!f) { photoData = { base64: '', nom: '', type: '' }; return; }
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      photoData = { base64: ev.target.result, nom: f.name, type: f.type };
+    };
+    reader.readAsDataURL(f);
+  };
+
+  bouton(c, 'Envoyer le signalement', function () {
+    var btn = this;
+    var valeurElem = '';
+    if (selElem && selElem.value && selElem.value !== 'Autre (préciser)') {
+      valeurElem = selElem.value;
+    } else if (txtElem) {
+      valeurElem = txtElem.value;
+    }
+    envoyer('declarerIncident', {
+      categorie: selCat.value,
+      element: valeurElem,
+      date: dateInc.value,
+      activite: activite.value,
+      description: desc.value,
+      photoBase64: photoData.base64,
+      photoNom: photoData.nom,
+      photoType: photoData.type
+    }, function () {
+      message('Incident signalé et e-mail envoyé.');
+      revenir();
+    }, btn);
+  });
+}
+
+function listeIncidents() {
+  var les = etat.incidents || [];
+  zone.appendChild(el('h2', 'Incidents déclarés (' + les.length + ')'));
+  if (!les.length) {
+    carte().appendChild(el('p', 'Aucun incident déclaré pour le moment.', 'gris'));
+    return;
+  }
+  les.forEach(function (inc) {
+    var c = carte();
+    c.appendChild(el('h2', inc.categorie + ' : ' + inc.element));
+    c.appendChild(el('p', 'Le ' + inc.date + ' — par ' + inc.declarant + ' (' + inc.activite + ')', 'gris'));
+    c.appendChild(el('p', inc.description));
+    if (inc.photo && inc.photo !== 'Aucune') {
+      c.appendChild(el('p', 'Photo : ' + inc.photo, 'gris'));
+    }
+  });
+}
+
+function ranger(materiel) {
+  var hauts = [], chemins = [];
+  materiel.forEach(function (m) {
+    var haut = m.rangement.split(' > ')[0];
+    if (hauts.indexOf(haut) < 0) hauts.push(haut);
+    if (chemins.indexOf(m.rangement) < 0) chemins.push(m.rangement);
+  });
+  hauts.sort(function (a, b) { return (a ? 1 : 0) - (b ? 1 : 0); });
+  var resultat = [];
+  hauts.forEach(function (h) {
+    chemins.filter(function (p) { return p.split(' > ')[0] === h; })
+      .sort(function (a, b) { return (a === h ? 0 : 1) - (b === h ? 0 : 1); })
+      .forEach(function (p) {
+        materiel.forEach(function (m) { if (m.rangement === p) resultat.push(m); });
+      });
+  });
+  return resultat;
+}
+
+function lots() {
+  var lot = etat.lots.filter(function (l) { return l.id === ouvert; })[0];
+  if (!lot) {
+    etat.lots.forEach(function (l) {
+      var c = carte(), d = l.dernier;
+      c.appendChild(el('h2', l.nom));
+      c.appendChild(el('p', d ? d.etat + ', contrôlé le ' + d.date + ' par ' + d.par : 'Jamais contrôlé', d && d.etat === 'Complet' ? 'ok' : 'alerte'));
+      if (d && d.manquants) c.appendChild(el('p', d.manquants));
+      if (d && d.remarque) c.appendChild(el('p', d.remarque, 'gris'));
+      if (l.aCompleter.length) bouton(c, 'Compléter le manquant', function () { ouvert = l.id; completion = true; dessiner(); });
+      bouton(c, 'Contrôle complet (' + l.materiel.length + ' références)', function () { ouvert = l.id; completion = false; dessiner(); }, l.aCompleter.length ? 'second' : '');
+    });
+    return;
+  }
+  bouton(zone, 'Retour aux lots', function () { ouvert = null; dessiner(); }, 'second');
+  var c = carte(), saisies = {};
+  c.appendChild(el('h2', lot.nom));
+  c.appendChild(el('p', completion ? 'Liste du manquant. Cochez ce qui a été complété, ou indiquez la nouvelle quantité présente.' : lot.materiel.length ? 'Cochez ce qui est complet. Sinon, indiquez la quantité trouvée.' : 'Lot vide.', 'gris'));
+  var niveaux = [], pile = [c];
+  ranger(completion ? lot.aCompleter : lot.materiel).forEach(function (m) {
+    var parties = m.rangement ? m.rangement.split(' > ') : [];
+    var communs = 0;
+    while (communs < parties.length && niveaux[communs] === parties[communs]) communs++;
+    pile.length = communs + 1;
+    parties.slice(communs).forEach(function (p, k) {
+      var n = communs + k;
+      var boite = el('div', undefined, n ? 'boite dedans' : 'boite');
+      var titre = el('div', undefined, 'titre');
+      titre.appendChild(el('strong', '📦 ' + p));
+      if (n) titre.appendChild(el('small', 'dans ' + parties.slice(0, n).join(' > ')));
+      boite.appendChild(titre);
+      pile[n].appendChild(boite);
+      pile.push(boite);
+    });
+    niveaux = parties;
+    var l = el('div', undefined, 'ligne');
+    var coche = el('input'); coche.type = 'checkbox'; coche.id = 'm' + m.id;
+    var texte = el('label', m.nom + ' × ' + m.qte + (completion ? ' (présent : ' + m.trouve + ')' : '')); texte.htmlFor = coche.id;
+    var i = el('input'); i.inputMode = 'numeric'; i.placeholder = 'trouvé';
+    i.setAttribute('aria-label', 'Quantité trouvée : ' + m.nom);
+    coche.onchange = function () { i.hidden = coche.checked; i.value = coche.checked ? m.qte : ''; };
+    saisies[m.id] = i;
+    l.appendChild(coche); l.appendChild(texte); l.appendChild(i);
+    if (etat.moi.admin && !completion) {
+      bouton(l, '✕', function () { envoyer('retirerMateriel', { id: m.id }, null, this); }, 'second');
+    }
+    pile[pile.length - 1].appendChild(l);
+  });
+
+  if (lot.materiel.length || completion) {
+    var rem = champ(c, 'Remarque (facultatif)', 'long');
+    bouton(c, completion ? 'Enregistrer le complément' : 'Enregistrer le contrôle', function () {
+      var quantites = {};
+      Object.keys(saisies).forEach(function (id) {
+        if (String(saisies[id].value).trim() !== '') quantites[id] = saisies[id].value;
+      });
+      envoyer(completion ? 'completer' : 'controler', { lot: lot.id, quantites: quantites, remarque: rem.value },
+        function () { ouvert = null; message('Contrôle enregistré.'); }, this);
+    });
+  }
+
+  if (etat.moi.admin && !completion) {
+    var a = carte();
+    a.appendChild(el('h2', 'Ajouter du matériel'));
+    a.appendChild(el('p', 'Une ligne par article : "Nom ; quantité". Utilisez "# Malle > Caisse" pour grouper.', 'gris'));
+    var listeMat = champ(a, 'Liste du matériel', 'long');
+    bouton(a, 'Ajouter au lot', function () {
+      envoyer('ajouterMateriel', { lot: lot.id, liste: listeMat.value }, function () { message('Matériel ajouté.'); }, this);
+    });
+  }
+}
+
+if (jeton) envoyer('lire', {});
+else dessiner();
+</script>
+</body>
+</html>
