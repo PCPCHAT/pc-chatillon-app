@@ -7,7 +7,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
 <title>Protection Civile Châtillon</title>
 <style>
   :root {
@@ -17,9 +16,12 @@
     --gris:#5c6c7c;
     --bleu:#0b3d6e;
     --bleu-clair:#e8f0f8;
-    --orange:#d95b16;
+    --orange:#e65100;
+    --orange-clair:#fff3eb;
     --rouge:#d62828;
+    --rouge-clair:#fdeaea;
     --vert:#1c7a46;
+    --vert-clair:#e9f6ef;
     --bord:#dde4ec;
     --ombre:0 2px 10px rgba(11,61,110,0.08);
     --rayon:14px;
@@ -30,7 +32,7 @@
     background:var(--fond);
     color:var(--texte);
     font:16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-    padding-bottom:calc(74px + env(safe-area-inset-bottom));
+    padding-bottom:calc(76px + env(safe-area-inset-bottom));
   }
 
   /* Header fixe */
@@ -38,16 +40,16 @@
     position:sticky;
     top:0;
     z-index:20;
-    background:var(--bleu);
+    background:linear-gradient(135deg, var(--bleu) 0%, #0d4b88 100%);
     color:#fff;
     padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
     display:flex;
     gap:12px;
     align-items:center;
-    box-shadow:0 2px 8px rgba(0,0,0,0.16);
+    box-shadow:0 2px 10px rgba(0,0,0,0.18);
   }
   h1 { font-size:18px; line-height:1.15; margin:0; flex:1; min-width:0; font-weight:700; }
-  h1 small { display:block; font-size:12px; font-weight:400; opacity:.85; margin-top:2px; }
+  h1 small { display:block; font-size:12px; font-weight:400; opacity:.88; margin-top:2px; }
   header button {
     width:auto; margin:0; padding:7px 12px;
     background:rgba(255,255,255,0.16);
@@ -56,11 +58,12 @@
     color:#fff; font-size:13px; font-weight:600;
   }
   header #retour {
-    width:42px; height:42px; flex:none; padding:2px;
+    width:44px; height:44px; flex:none; padding:2px;
     border:0; border-radius:50%; background:#fff;
-    box-shadow:0 1px 4px rgba(0,0,0,0.2);
+    box-shadow:0 2px 6px rgba(0,0,0,0.22);
+    display:flex; align-items:center; justify-content:center;
   }
-  #retour img { display:block; width:100%; height:100%; border-radius:50%; object-fit:contain; }
+  .logo-svg { display:block; width:100%; height:100%; }
 
   main { padding:14px 14px 28px; max-width:600px; margin:auto; }
 
@@ -73,15 +76,15 @@
     margin-bottom:12px;
     box-shadow:var(--ombre);
   }
-  h2 { font-size:17px; margin:0 0 6px; font-weight:700; }
-  h3 { font-size:14px; margin:12px 0 4px; color:var(--gris); text-transform:uppercase; letter-spacing:.03em; }
+  h2 { font-size:17px; margin:0 0 6px; font-weight:700; color:var(--bleu); }
+  h3 { font-size:13px; margin:12px 0 6px; color:var(--gris); text-transform:uppercase; letter-spacing:.04em; }
   p { margin:4px 0; white-space:pre-line; overflow-wrap:anywhere; }
-  .bonjour { font-size:15px; color:var(--gris); margin:0 0 10px 4px; font-weight:500; }
+  .bonjour { font-size:15px; color:var(--gris); margin:0 0 10px 4px; font-weight:600; }
   .gris { color:var(--gris); font-size:14px; }
   .ok { color:var(--vert); font-weight:600; }
   .alerte { color:var(--orange); font-weight:600; }
 
-  /* Tuiles d'accueil */
+  /* Tuiles d'accueil & grilles */
   .tuiles { display:grid; margin-bottom:12px; grid-template-columns:1fr 1fr; gap:12px; }
   .tuiles button {
     position:relative;
@@ -90,6 +93,7 @@
     background:#fff;
     color:var(--texte);
     border:1px solid var(--bord);
+    border-top:4px solid var(--bleu);
     border-radius:var(--rayon);
     box-shadow:var(--ombre);
     padding:14px 10px;
@@ -104,6 +108,46 @@
   .tuiles button .icone { display:block; font-size:32px; line-height:1; margin-bottom:2px; }
   .tuiles button strong { font-size:15px; font-weight:700; }
   .tuiles button small { display:block; font-weight:400; color:var(--gris); font-size:12px; }
+
+  /* Tuiles équipements & consommables */
+  .tuiles-equip button.statut-perime { border-top-color:var(--rouge); }
+  .tuiles-equip button.statut-bientot { border-top-color:var(--orange); }
+  .tuiles-equip button.statut-ok { border-top-color:var(--vert); }
+
+  .grille-conso { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .tuile-conso {
+    background:#fff;
+    border:1.5px solid var(--bord);
+    border-top:5px solid var(--bleu);
+    border-radius:12px;
+    padding:12px 10px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:6px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.04);
+  }
+  .tuile-conso.perime { border-top-color:var(--rouge); background:var(--rouge-clair); border-color:#f3c4c4; }
+  .tuile-conso.bientot { border-top-color:var(--orange); background:var(--orange-clair); border-color:#f6d2b6; }
+  .tuile-conso.ok { border-top-color:var(--vert); background:var(--vert-clair); border-color:#bce3cb; }
+  .tuile-conso .conso-nom { font-size:14px; font-weight:700; color:var(--texte); line-height:1.25; }
+  .tuile-conso .conso-date { font-size:13px; font-weight:600; color:var(--gris); }
+  .tuile-conso.perime .conso-date { color:var(--rouge); }
+  .tuile-conso.bientot .conso-date { color:var(--orange); }
+  .tuile-conso.ok .conso-date { color:var(--vert); }
+  .tuile-conso .conso-badge {
+    display:inline-block; align-self:flex-start;
+    font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;
+    background:#fff; color:var(--bleu);
+  }
+  .tuile-conso.perime .conso-badge { color:var(--rouge); }
+  .tuile-conso.bientot .conso-badge { color:var(--orange); }
+  .tuile-conso.ok .conso-badge { color:var(--vert); }
+  .tuile-conso button.mini {
+    margin:4px 0 0; padding:7px 8px; font-size:12px; border-radius:8px;
+    background:#fff; color:var(--bleu); border:1px solid var(--bord);
+  }
+
   .badge {
     position:absolute; top:8px; right:8px;
     background:var(--rouge); color:#fff;
@@ -131,28 +175,32 @@
   }
   button:active { transform:scale(0.98); }
   button.second { background:#fff; color:var(--bleu); border-color:var(--bord); }
-  button.incident { background:var(--orange); border-color:var(--orange); box-shadow:0 3px 10px rgba(217,91,22,0.28); }
+  button.incident { background:var(--orange); border-color:var(--orange); box-shadow:0 3px 10px rgba(230,81,0,0.28); }
   button:disabled { opacity:.55; cursor:default; }
 
   /* Tuiles véhicules & sélecteurs modernes */
-  .tuiles-vehicules { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .tuiles-vehicules { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; margin-bottom:10px; }
   .tuiles-vehicules button {
-    position:relative; margin:0; min-height:112px;
+    position:relative; margin:0; min-height:96px;
     background:#fff; color:var(--texte);
-    border:1px solid var(--bord); border-radius:var(--rayon);
-    box-shadow:var(--ombre); padding:14px 10px;
+    border:1.5px solid var(--bord); border-top:4px solid var(--bleu);
+    border-radius:12px; box-shadow:var(--ombre); padding:10px 8px;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
     text-align:center;
   }
-  .tuiles-vehicules button:active { transform:scale(0.97); background:var(--bleu-clair); }
-  .tuiles-vehicules button .icone { font-size:30px; line-height:1; }
-  .tuiles-vehicules button strong { font-size:15px; }
+  .tuiles-vehicules button.choisi {
+    background:var(--bleu-clair); border-color:var(--bleu);
+    box-shadow:0 0 0 2px rgba(11,61,110,0.18);
+  }
+  .tuiles-vehicules button:active { transform:scale(0.97); }
+  .tuiles-vehicules button .icone { font-size:26px; line-height:1; }
+  .tuiles-vehicules button strong { font-size:14px; color:var(--bleu); }
   .tuiles-vehicules button small { font-size:12px; font-weight:400; color:var(--gris); }
 
   .groupe-boutons { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
   .groupe-boutons button {
-    flex:1 1 calc(33.3% - 8px); min-width:95px;
-    margin:0; padding:10px 8px; font-size:14px; font-weight:600;
+    flex:1 1 calc(50% - 8px); min-width:105px;
+    margin:0; padding:11px 8px; font-size:14px; font-weight:600;
     background:#fff; color:var(--bleu);
     border:1.5px solid var(--bord); border-radius:10px;
   }
@@ -204,8 +252,8 @@
   .actions button { flex:1; }
 
   /* Écran de connexion */
-  .login-card { margin-top:24px; text-align:center; padding:24px 18px; }
-  .login-card img { width:76px; height:76px; border-radius:50%; object-fit:contain; margin-bottom:10px; }
+  .login-card { margin-top:24px; text-align:center; padding:26px 18px; border-top:5px solid var(--orange); }
+  .login-logo { width:84px; height:84px; margin:0 auto 12px; }
   .login-card label { text-align:left; }
 
   /* Barre de navigation fixe en bas */
@@ -226,7 +274,7 @@
   nav#tabbar button .nav-ico { font-size:21px; line-height:1.1; }
   nav#tabbar button.actif { color:var(--bleu); background:var(--bleu-clair); }
   nav#tabbar button.tab-inc { color:var(--orange); }
-  nav#tabbar button.tab-inc.actif { background:#fff0e6; }
+  nav#tabbar button.tab-inc.actif { background:var(--orange-clair); }
 
   /* Message toast */
   #message {
@@ -242,7 +290,7 @@
   /* Spinner de chargement */
   #chargement {
     position:fixed; inset:0; z-index:40;
-    background:rgba(240,243,247,0.7);
+    background:rgba(240,243,247,0.72);
     backdrop-filter:blur(2px);
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
     color:var(--bleu); font-weight:600; font-size:14px;
@@ -250,7 +298,7 @@
   .spinner {
     width:36px; height:36px;
     border:4px solid var(--bord);
-    border-top-color:var(--bleu);
+    border-top-color:var(--orange);
     border-radius:50%;
     animation:tourne .7s linear infinite;
   }
@@ -260,7 +308,17 @@
 </head>
 <body>
 <header>
-  <button type="button" id="retour" aria-label="Accueil"><img src="icon.png" alt="Protection Civile"></button>
+  <button type="button" id="retour" aria-label="Accueil">
+    <!-- Logo SVG Protection Civile -->
+    <svg class="logo-svg" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="48" fill="#0b3d6e"/>
+      <circle cx="50" cy="50" r="42" fill="#ffffff"/>
+      <polygon points="50,15 84,74 16,74" fill="#e65100"/>
+      <polygon points="50,24 76,69 24,69" fill="#ffffff"/>
+      <rect x="44" y="39" width="12" height="25" rx="2" fill="#0b3d6e"/>
+      <rect x="37.5" y="45.5" width="25" height="12" rx="2" fill="#0b3d6e"/>
+    </svg>
+  </button>
   <button type="button" id="precedent" hidden>← Retour</button>
   <h1>Protection Civile<small>Antenne de Châtillon</small></h1>
   <button type="button" id="sortir" hidden>Sortir</button>
@@ -274,6 +332,19 @@ var API_URL = 'https://script.google.com/a/macros/protectioncivile-chatillon.org
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+
+function creerLogoSVG() {
+  var wrap = el('div', undefined, 'login-logo');
+  wrap.innerHTML = '<svg class="logo-svg" viewBox="0 0 100 100" aria-label="Protection Civile">' +
+    '<circle cx="50" cy="50" r="48" fill="#0b3d6e"/>' +
+    '<circle cx="50" cy="50" r="42" fill="#ffffff"/>' +
+    '<polygon points="50,15 84,74 16,74" fill="#e65100"/>' +
+    '<polygon points="50,24 76,69 24,69" fill="#ffffff"/>' +
+    '<rect x="44" y="39" width="12" height="25" rx="2" fill="#0b3d6e"/>' +
+    '<rect x="37.5" y="45.5" width="25" height="12" rx="2" fill="#0b3d6e"/>' +
+    '</svg>';
+  return wrap;
 }
 
 function montrerChargement(actif) {
@@ -300,6 +371,7 @@ function appelServeur(payload) {
 }
 
 var etat = null, vue = 'accueil', ouvert = null, completion = false, jeton = garde('jeton');
+var editConsoId = null;
 var pileVues = [];
 var zone = document.getElementById('zone');
 
@@ -353,17 +425,19 @@ function envoyer(action, donnees, apres, btn) {
     .catch(function (e) { echec(e, btn); });
 }
 function deconnecter() {
-  jeton = garde('jeton', ''); etat = null; vue = 'accueil'; ouvert = null; pileVues = []; dessiner();
+  jeton = garde('jeton', ''); etat = null; vue = 'accueil'; ouvert = null; editConsoId = null; pileVues = []; dessiner();
 }
 
 function allerA(nouvelleVue, idOuvert) {
   pileVues.push({ vue: vue, ouvert: ouvert, completion: completion });
   vue = nouvelleVue;
   ouvert = idOuvert !== undefined ? idOuvert : null;
+  editConsoId = null;
   dessiner();
   window.scrollTo(0, 0);
 }
 function revenir() {
+  editConsoId = null;
   if (!pileVues.length) { vue = 'accueil'; ouvert = null; }
   else {
     var prec = pileVues.pop();
@@ -373,7 +447,7 @@ function revenir() {
   window.scrollTo(0, 0);
 }
 document.getElementById('precedent').onclick = revenir;
-document.getElementById('retour').onclick = function () { pileVues = []; vue = 'accueil'; ouvert = null; dessiner(); };
+document.getElementById('retour').onclick = function () { pileVues = []; vue = 'accueil'; ouvert = null; editConsoId = null; dessiner(); };
 document.getElementById('sortir').onclick = deconnecter;
 
 function dessinerTabbar() {
@@ -394,7 +468,7 @@ function dessinerTabbar() {
     b.appendChild(el('span', t[1], 'nav-ico'));
     b.appendChild(el('span', t[2]));
     b.onclick = function () {
-      if (t[0] === 'accueil') { pileVues = []; vue = 'accueil'; ouvert = null; dessiner(); window.scrollTo(0, 0); }
+      if (t[0] === 'accueil') { pileVues = []; vue = 'accueil'; ouvert = null; editConsoId = null; dessiner(); window.scrollTo(0, 0); }
       else allerA(t[0], null);
     };
     nav.appendChild(b);
@@ -435,8 +509,7 @@ function dessiner() {
 function connexion() {
   var c = el('div', undefined, 'carte login-card');
   zone.appendChild(c);
-  var logo = el('img'); logo.src = 'icon.png'; logo.alt = 'Protection Civile';
-  c.appendChild(logo);
+  c.appendChild(creerLogoSVG());
   c.appendChild(el('h2', 'Protection Civile'));
   c.appendChild(el('p', 'Antenne de Châtillon', 'gris'));
   var id = champ(c, 'Identifiant', 'texte'), mdp = champ(c, 'Mot de passe', 'texte');
@@ -545,51 +618,89 @@ function champDate(parent, libelle, valeur) {
   return i;
 }
 
+/* ÉLECTRONIQUE & KITS : tuiles pour les équipements ET pour les consommables */
 function equipements(type) {
   var mot = type === 'kit' ? 'kit' : 'matériel électronique';
+  var icoType = type === 'kit' ? '🧰' : '🔋';
   var les = etat.equipements.filter(function (e) { return e.type === type; });
   var choisi = les.filter(function (e) { return e.id === ouvert; })[0];
+
   if (!choisi) {
     zone.appendChild(el('h2', type === 'kit' ? 'Kits' : 'Électronique'));
-    if (!les.length) carte().appendChild(el('p', 'Rien pour le moment.'));
+    if (!les.length) carte().appendChild(el('p', 'Rien pour le moment.', 'gris'));
+    var grille = el('div', undefined, 'tuiles tuiles-equip');
+    zone.appendChild(grille);
     les.forEach(function (e) {
-      var c = carte(), statut = pire(e.consommables), titre = el('h2', e.nom);
-      titre.insertBefore(pastille(statut), titre.firstChild);
-      c.appendChild(titre);
-      c.appendChild(el('p', LIBELLES[statut], 'gris'));
-      bouton(c, 'Voir les dates (' + e.consommables.length + ')', function () { ouvert = e.id; dessiner(); });
+      var statut = pire(e.consommables);
+      var nbAlertes = e.consommables.filter(function (k) { return k.statut !== 'ok'; }).length;
+      var b = bouton(grille, '', function () { ouvert = e.id; editConsoId = null; dessiner(); window.scrollTo(0, 0); }, 'statut-' + statut);
+      if (nbAlertes > 0) b.appendChild(el('span', String(nbAlertes), 'badge ' + (statut === 'perime' ? '' : 'orange')));
+      b.appendChild(el('span', icoType, 'icone'));
+      b.appendChild(el('strong', e.nom));
+      b.appendChild(el('small', e.consommables.length + ' consommable(s)'));
     });
+
     if (etat.moi.admin) {
-      var a = carte(), nouveau = champ(a, 'Nouveau ' + mot + ' : nom', 'texte');
+      var a = carte();
+      a.appendChild(el('h2', 'Ajouter un ' + mot));
+      var nouveau = champ(a, 'Nom', 'texte');
       bouton(a, 'Ajouter', function () { envoyer('ajouterEquipement', { type: type, nom: nouveau.value }, null, this); });
     }
     return;
   }
-  bouton(zone, 'Retour à la liste', function () { ouvert = null; dessiner(); }, 'second');
-  var c = carte(), titre = el('h2', choisi.nom);
+
+  bouton(zone, '← Retour à la liste', function () { ouvert = null; editConsoId = null; dessiner(); }, 'second');
+
+  var c = carte();
+  var titre = el('h2', choisi.nom);
   titre.insertBefore(pastille(pire(choisi.consommables)), titre.firstChild);
   c.appendChild(titre);
-  if (!choisi.consommables.length) c.appendChild(el('p', 'Aucun consommable.', 'gris'));
-  choisi.consommables.forEach(function (k) {
-    var bloc = el('div', undefined, 'conso'), l = el('div', undefined, 'ligne');
-    l.appendChild(pastille(k.statut));
-    l.appendChild(el('span', k.nom + '\nPéremption : ' + k.affichage));
-    bloc.appendChild(l);
-    if (etat.moi.admin) {
-      var date = champDate(bloc, 'Nouvelle date de péremption', k.date);
-      var actions = el('div', undefined, 'actions');
-      bouton(actions, 'Mettre à jour', function () {
-        envoyer('daterConsommable', { id: k.id, date: date.value }, function () { message('Date mise à jour.'); }, this);
+  c.appendChild(el('p', LIBELLES[pire(choisi.consommables)], 'gris'));
+
+  if (!choisi.consommables.length) {
+    c.appendChild(el('p', 'Aucun consommable enregistré.', 'gris'));
+  } else {
+    var gConso = el('div', undefined, 'grille-conso');
+    c.appendChild(gConso);
+    choisi.consommables.forEach(function (k) {
+      var t = el('div', undefined, 'tuile-conso ' + k.statut);
+      var badgeTxt = k.statut === 'perime' ? 'Périmé' : k.statut === 'bientot' ? 'Bientôt' : 'OK';
+      t.appendChild(el('span', badgeTxt, 'conso-badge'));
+      t.appendChild(el('div', k.nom, 'conso-nom'));
+      t.appendChild(el('div', 'Exp : ' + k.affichage, 'conso-date'));
+      if (etat.moi.admin) {
+        bouton(t, editConsoId === k.id ? 'Fermer' : 'Modifier', function () {
+          editConsoId = (editConsoId === k.id ? null : k.id);
+          dessiner();
+        }, 'mini');
+      }
+      gConso.appendChild(t);
+    });
+  }
+
+  // Panneau d'édition rapide pour le consommable sélectionné (admin)
+  if (etat.moi.admin && editConsoId) {
+    var kEdit = choisi.consommables.filter(function (k) { return k.id === editConsoId; })[0];
+    if (kEdit) {
+      var ce = carte();
+      ce.appendChild(el('h2', 'Modifier : ' + kEdit.nom));
+      var dEdit = champDate(ce, 'Nouvelle date de péremption', kEdit.date);
+      var acts = el('div', undefined, 'actions');
+      bouton(acts, 'Mettre à jour', function () {
+        envoyer('daterConsommable', { id: kEdit.id, date: dEdit.value }, function () { editConsoId = null; message('Date mise à jour.'); }, this);
       });
-      supprimer(actions, 'Supprimer', 'retirerConsommable', { id: k.id });
-      bloc.appendChild(actions);
+      supprimer(acts, 'Supprimer', 'retirerConsommable', { id: kEdit.id }, function () { editConsoId = null; });
+      ce.appendChild(acts);
     }
-    c.appendChild(bloc);
-  });
+  }
+
   if (!etat.moi.admin) return;
-  var a = carte(), nom = champ(a, 'Nouveau consommable', 'texte'), date = champDate(a, 'Date de péremption');
+  var a = carte();
+  a.appendChild(el('h2', 'Ajouter un consommable'));
+  var nom = champ(a, 'Nom du consommable', 'texte');
+  var date = champDate(a, 'Date de péremption');
   bouton(a, 'Ajouter', function () { envoyer('ajouterConsommable', { equipement: choisi.id, nom: nom.value, date: date.value }, null, this); });
-  supprimer(zone, 'Supprimer ce ' + mot, 'retirerEquipement', { id: choisi.id }, function () { ouvert = null; });
+  supprimer(zone, 'Supprimer ce ' + mot, 'retirerEquipement', { id: choisi.id }, function () { ouvert = null; editConsoId = null; });
 }
 
 function accueil() {
@@ -624,7 +735,6 @@ function accueil() {
 function carnet() {
   var vChoisi = etat.vehicules.filter(function (v) { return v.id === ouvert; })[0];
 
-  // 1) Écran de sélection : grille de tuiles véhicules
   if (!vChoisi) {
     zone.appendChild(el('h2', 'Choisir un véhicule'));
     var grille = el('div', undefined, 'tuiles-vehicules');
@@ -642,7 +752,6 @@ function carnet() {
     return;
   }
 
-  // 2) Écran du véhicule sélectionné
   bouton(zone, '← Tous les véhicules', function () { ouvert = null; dessiner(); }, 'second');
 
   var cInfo = carte();
@@ -665,7 +774,6 @@ function carnet() {
   c.appendChild(el('h2', 'Nouveau trajet'));
   c.appendChild(el('p', 'Chauffeur : ' + etat.moi.nom, 'gris'));
 
-  // Motif : boutons cliquables
   var motifVal = '';
   c.appendChild(el('label', 'Motif du trajet'));
   var zoneMotifs = el('div', undefined, 'groupe-boutons');
@@ -681,10 +789,8 @@ function carnet() {
     zoneMotifs.appendChild(bm);
   });
 
-  // Kilométrage arrivée
   var km = champ(c, 'Kilométrage à l\'arrivée', 'nombre');
 
-  // Niveau d'essence : barre à glisser (1/4, 1/2, 3/4, Plein)
   var niveauxEssence = ['1/4', '1/2', '3/4', 'Plein'];
   var niveauIdx = 3;
   c.appendChild(el('label', 'Niveau d\'essence au retour'));
@@ -713,7 +819,6 @@ function carnet() {
   wrap.appendChild(jLabels);
   c.appendChild(wrap);
 
-  // Anomalie
   var pb = champ(c, 'Anomalie ou dégât (facultatif)', 'long');
 
   bouton(c, 'Enregistrer le trajet', function () {
@@ -746,48 +851,71 @@ function historique() {
   });
 }
 
+/* ENTRETIEN modernisé avec tuiles pour le type et pour le véhicule */
 function entretien() {
   var aFaire = (etat.entretiens || []).filter(function (e) { return e.statut === 'a_faire'; });
   var faits = (etat.entretiens || []).filter(function (e) { return e.statut === 'fait'; }).reverse();
 
   var cAjout = carte();
   cAjout.appendChild(el('h2', 'Ajouter au carnet d\'entretien'));
-  var selMode = el('select');
-  [['echeance', 'Échéance à venir'], ['fait', 'Tâche déjà réalisée']].forEach(function (m) {
-    var o = el('option', m[1]); o.value = m[0]; selMode.appendChild(o);
-  });
-  var lMode = el('label', 'Type d\'enregistrement'); lMode.appendChild(selMode); cAjout.appendChild(lMode);
 
-  var selV = el('select');
+  var modeVal = 'echeance';
+  cAjout.appendChild(el('label', 'Type d\'enregistrement'));
+  var zoneMode = el('div', undefined, 'groupe-boutons');
+  cAjout.appendChild(zoneMode);
+
+  var vehVal = (etat.vehicules[0] && etat.vehicules[0].id) || '';
+  cAjout.appendChild(el('label', 'Véhicule'));
+  var grilleV = el('div', undefined, 'tuiles-vehicules');
+  cAjout.appendChild(grilleV);
+
   etat.vehicules.forEach(function (v) {
-    var o = el('option', v.nom); o.value = v.id; selV.appendChild(o);
+    var bv = el('button', undefined, v.id === vehVal ? 'choisi' : '');
+    bv.type = 'button';
+    bv.appendChild(el('span', '🚑', 'icone'));
+    bv.appendChild(el('strong', v.nom));
+    if (v.immat) bv.appendChild(el('small', v.immat));
+    bv.onclick = function () {
+      vehVal = v.id;
+      Array.prototype.forEach.call(grilleV.children, function (x) { x.classList.remove('choisi'); });
+      bv.classList.add('choisi');
+    };
+    grilleV.appendChild(bv);
   });
-  var lV = el('label', 'Véhicule'); lV.appendChild(selV); cAjout.appendChild(lV);
+
   var intitule = champ(cAjout, 'Intitulé (ex: Contrôle technique, Vidange)', 'texte');
   var dateEch = champDate(cAjout, 'Date d\'échéance (facultatif)');
   var kmEch = champ(cAjout, 'Kilométrage d\'échéance (facultatif)', 'nombre');
   var remEch = champ(cAjout, 'Remarque (facultatif)', 'texte');
 
-  selMode.onchange = function () {
-    var fait = selMode.value === 'fait';
-    if (dateEch.parentNode && dateEch.parentNode.firstChild) {
-      dateEch.parentNode.firstChild.textContent = fait ? 'Date de réalisation' : 'Date d\'échéance (facultatif)';
-    }
-    if (kmEch.parentNode && kmEch.parentNode.firstChild) {
-      kmEch.parentNode.firstChild.textContent = fait ? 'Kilométrage réalisé (facultatif)' : 'Kilométrage d\'échéance (facultatif)';
-    }
-    if (fait && !dateEch.value) dateEch.value = new Date().toISOString().slice(0, 10);
-  };
+  [['echeance', '📅 Échéance à venir'], ['fait', '✅ Tâche déjà réalisée']].forEach(function (m) {
+    var bm = el('button', m[1], m[0] === modeVal ? 'choisi' : '');
+    bm.type = 'button';
+    bm.onclick = function () {
+      modeVal = m[0];
+      Array.prototype.forEach.call(zoneMode.children, function (x) { x.classList.remove('choisi'); });
+      bm.classList.add('choisi');
+      var fait = modeVal === 'fait';
+      if (dateEch.parentNode && dateEch.parentNode.firstChild) {
+        dateEch.parentNode.firstChild.textContent = fait ? 'Date de réalisation' : 'Date d\'échéance (facultatif)';
+      }
+      if (kmEch.parentNode && kmEch.parentNode.firstChild) {
+        kmEch.parentNode.firstChild.textContent = fait ? 'Kilométrage réalisé (facultatif)' : 'Kilométrage d\'échéance (facultatif)';
+      }
+      if (fait && !dateEch.value) dateEch.value = new Date().toISOString().slice(0, 10);
+    };
+    zoneMode.appendChild(bm);
+  });
 
   bouton(cAjout, 'Enregistrer', function () {
     envoyer('ajouterEntretien', {
-      mode: selMode.value,
-      vehicule: selV.value,
+      mode: modeVal,
+      vehicule: vehVal,
       intitule: intitule.value,
       date: dateEch.value,
       km: kmEch.value,
       remarque: remEch.value
-    }, function () { message(selMode.value === 'fait' ? 'Entretien réalisé enregistré.' : 'Échéance ajoutée.'); }, this);
+    }, function () { message(modeVal === 'fait' ? 'Entretien réalisé enregistré.' : 'Échéance ajoutée.'); }, this);
   });
 
   var cAFaire = carte();
