@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#092452">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
@@ -1219,7 +1220,7 @@ function listeIncidents() {
   }
 }
 
-/* LOTS / INVENTAIRES en tuiles carrées avec cerclage vert / orange */
+/* LOTS / INVENTAIRES en tuiles carrées avec gestion admin ergonomique */
 function ranger(materiel) {
   var hauts = [], chemins = [];
   materiel.forEach(function (m) {
@@ -1250,7 +1251,7 @@ function lots() {
 
       t.appendChild(el('div', cls === 'complet' ? '✅' : cls === 'manquant' ? '⚠️' : '📦', 'lot-ico'));
       t.appendChild(el('div', l.nom, 'lot-nom'));
-      t.appendChild(el('div', d ? d.etat + ' • ' + d.date.split(' ')[0] : 'Jamais contrôlé', 'lot-etat'));
+      t.appendChild(el('div', d ? d.etat + ' • ' + (d.date ? d.date.split(' ')[0] : '') : 'Jamais contrôlé', 'lot-etat'));
       t.appendChild(el('div', l.materiel.length + ' réf.', 'lot-ref'));
 
       if (l.aCompleter && l.aCompleter.length) {
@@ -1264,8 +1265,21 @@ function lots() {
       }
       gLots.appendChild(t);
     });
+
+    if (etat.moi.admin) {
+      var aLot = carte();
+      aLot.appendChild(el('h2', '➕ Nouveau lot de secours'));
+      var nomLot = champ(aLot, 'Nom du lot (ex: Lot C - Bravo)', 'texte');
+      bouton(aLot, 'Créer le lot', function () {
+        if (!nomLot.value.trim()) { message('Entrez un nom de lot.'); return; }
+        envoyer('ajouterLot', { nom: nomLot.value.trim() }, function () {
+          message('Lot créé.');
+        }, this);
+      });
+    }
     return;
   }
+
   bouton(zone, '← Retour aux lots', function () { ouvert = null; dessiner(); }, 'second');
   var c = carte(), saisies = {};
   c.appendChild(el('h2', lot.nom));
@@ -1292,6 +1306,7 @@ function lots() {
     if (etat.moi.admin && !completion) bouton(l, '✕', function () { envoyer('retirerMateriel', { id: m.id }, null, this); }, 'second');
     pile[pile.length - 1].appendChild(l);
   });
+
   if (lot.materiel.length || completion) {
     var rem = champ(c, 'Remarque (facultatif)', 'long');
     bouton(c, completion ? 'Enregistrer le complément' : 'Enregistrer le contrôle', function () {
@@ -1299,6 +1314,93 @@ function lots() {
       Object.keys(saisies).forEach(function (id) { if (String(saisies[id].value).trim() !== '') q[id] = saisies[id].value; });
       envoyer(completion ? 'completer' : 'controler', { lot: lot.id, quantites: q, remarque: rem.value },
         function () { ouvert = null; message('Contrôle enregistré.'); }, this);
+    });
+  }
+
+  /* ---- GESTION ADMIN : AJOUT DE MATÉRIEL EN ARBORESCENCE ---- */
+  if (etat.moi.admin && !completion) {
+    var cMat = carte();
+    cMat.appendChild(el('h2', '➕ Ajouter du matériel dans ce lot'));
+
+    var chemins = [];
+    (lot.materiel || []).forEach(function (m) {
+      if (!m.rangement) return;
+      var parts = m.rangement.split(' > ');
+      var acc = '';
+      parts.forEach(function (p) {
+        acc = acc ? acc + ' > ' + p : p;
+        if (chemins.indexOf(acc) < 0) chemins.push(acc);
+      });
+    });
+    chemins.sort();
+
+    var rangementChoisi = '';
+    cMat.appendChild(el('label', '1. Emplacement parent (existant)'));
+    var zChemins = el('div', undefined, 'groupe-boutons');
+    cMat.appendChild(zChemins);
+
+    var apTexte = el('p', 'Destination : Racine du lot', 'gris');
+    apTexte.style.marginTop = '8px';
+
+    function majApercu() {
+      var sub = sousRang.value.trim();
+      var full = rangementChoisi && sub ? rangementChoisi + ' > ' + sub : (rangementChoisi || sub);
+      apTexte.textContent = 'Destination : ' + (full ? '📦 ' + full : 'Racine du lot');
+      return full;
+    }
+
+    function ajouterBtnChemin(label, valeur) {
+      var b = el('button', label, valeur === rangementChoisi ? 'choisi' : '');
+      b.type = 'button';
+      b.onclick = function () {
+        rangementChoisi = valeur;
+        Array.prototype.forEach.call(zChemins.children, function (x) { x.classList.remove('choisi'); });
+        b.classList.add('choisi');
+        majApercu();
+      };
+      zChemins.appendChild(b);
+    }
+
+    ajouterBtnChemin('Racine', '');
+    chemins.forEach(function (ch) {
+      ajouterBtnChemin('📦 ' + ch, ch);
+    });
+
+    var sousRang = champ(cMat, '2. Nouveau rangement / sous-rangement (facultatif)', 'texte');
+    sousRang.placeholder = 'Ex: Caisse N°1';
+    sousRang.oninput = majApercu;
+    cMat.appendChild(apTexte);
+
+    var nomMat = champ(cMat, '3. Nom du matériel', 'texte');
+    nomMat.placeholder = 'Ex: Bandes 10 cm';
+
+    cMat.appendChild(el('label', '4. Quantité prévue'));
+    var qteVal = 1;
+    var rowQte = el('div', undefined, 'actions');
+    var bMoins = el('button', '−', 'second'); bMoins.type = 'button';
+    var qteInp = el('input'); qteInp.type = 'number'; qteInp.min = '1'; qteInp.value = '1';
+    qteInp.style.textAlign = 'center'; qteInp.style.marginTop = '10px';
+    var bPlus = el('button', '+', 'second'); bPlus.type = 'button';
+    bMoins.onclick = function () { qteVal = Math.max(1, (Number(qteInp.value) || 1) - 1); qteInp.value = qteVal; };
+    bPlus.onclick = function () { qteVal = (Number(qteInp.value) || 1) + 1; qteInp.value = qteVal; };
+    rowQte.appendChild(bMoins);
+    rowQte.appendChild(qteInp);
+    rowQte.appendChild(bPlus);
+    cMat.appendChild(rowQte);
+
+    bouton(cMat, 'Ajouter au lot', function () {
+      var nom = nomMat.value.trim();
+      if (!nom) { message('Entrez le nom du matériel.'); return; }
+      var dest = majApercu();
+      var q = Math.max(1, Number(qteInp.value) || 1);
+      envoyer('ajouterMateriel', { lot: lot.id, nom: nom, qte: q, rangement: dest }, function () {
+        message('Ajouté dans ' + (dest || 'la racine du lot') + '.');
+      }, this);
+    });
+
+    supprimer(zone, 'Supprimer ce lot', 'retirerLot', { id: lot.id }, function () {
+      ouvert = null;
+      message('Lot supprimé.');
     });
   }
 }
