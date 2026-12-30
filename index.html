@@ -95,18 +95,20 @@
   .profil-role.admin { background:#7c2d12; color:#fed7aa; }
   .profil-role.chauffeur { background:#0c4a6e; color:#bae6fd; }
 
-  /* Bouton retour du header agrandi et très visible */
+  /* Bouton retour du header propre et discret (ne coupe plus le titre) */
   header #precedent {
-    width:44px; height:42px; flex:none; margin:0; padding:0;
-    background:var(--orange); border:2px solid #fff;
-    border-radius:12px; color:#fff; font-size:22px; font-weight:900;
+    width:36px; height:36px; flex:none; margin:0; padding:0;
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.28);
+    border-radius:10px; color:#fff; font-size:22px; font-weight:700;
+    line-height:1;
     display:flex; align-items:center; justify-content:center;
-    box-shadow:0 2px 8px rgba(0,0,0,0.4);
+    box-shadow:none;
   }
 
   main { padding:16px 14px 28px; max-width:600px; margin:auto; }
 
-  /* Bouton retour en haut de page agrandi et très visible */
+  /* Bouton retour en haut de page */
   .btn-retour-page {
     margin:0 0 14px 0 !important;
     background:var(--glass-strong) !important;
@@ -134,7 +136,7 @@
   .ok { color:#86efac; font-weight:700; }
   .alerte { color:#fdba74; font-weight:700; }
 
-  /* Photos détourées agrandies */
+  /* Photos détourées */
   .thumb-ico {
     width:84px; height:84px; border-radius:10px; object-fit:contain;
     background:transparent; display:block; margin:0 auto 4px;
@@ -148,9 +150,9 @@
     background:transparent; display:block;
   }
   .fiche-photo {
-    width:100%; max-height:280px; object-fit:contain;
+    width:auto; max-width:100%; max-height:140px; object-fit:contain;
     background:transparent;
-    margin:8px 0; display:block;
+    margin:4px auto 10px; display:block;
   }
 
   /* Cadre allongé de péremption (commun à tous les modules) */
@@ -183,6 +185,33 @@
     color:#ffffff;
     border-color:#fca5a5;
   }
+
+  /* Groupe de kits enfermé dans un cadre Lot bien visible */
+  .lot-groupe {
+    background:var(--glass);
+    border:1.5px solid var(--glass-border);
+    border-radius:18px;
+    padding:0 12px 12px;
+    margin-bottom:16px;
+    overflow:hidden;
+    box-shadow:0 4px 14px rgba(0,0,0,0.25);
+  }
+  .lot-groupe-header {
+    background:#1b4587;
+    color:#fff;
+    margin:0 -12px 12px;
+    padding:11px 14px;
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:14px; font-weight:800; letter-spacing:0.03em;
+    border-bottom:1px solid rgba(255,255,255,0.22);
+  }
+  .lot-groupe-header .lot-count {
+    font-size:11px; font-weight:800;
+    padding:2px 9px; border-radius:999px;
+    background:rgba(255,255,255,0.22); color:#fff;
+  }
+  .lot-groupe .tuiles { margin-bottom:0; }
+  .lot-groupe .tuiles button { background:#091f44; }
 
   /* Grille de tuiles (accueil + équipements + kits) */
   .tuiles { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:12px; }
@@ -513,7 +542,7 @@
   <button type="button" id="retour" aria-label="Accueil">
     <img src="icon.png" alt="Protection Civile">
   </button>
-  <button type="button" id="precedent" aria-label="Retour" hidden>←</button>
+  <button type="button" id="precedent" aria-label="Retour" hidden>‹</button>
   <div class="header-title">
     <strong>PC CHÂTILLON</strong>
     <small id="sous-titre">Protection Civile</small>
@@ -1310,12 +1339,18 @@ function equipements(type) {
         var grp = groupes[key];
         if (!grp.items.length) return;
         auMoinsUn = true;
-        zone.appendChild(el('h3', grp.nom + ' (' + grp.items.length + ')'));
+        var box = el('div', undefined, 'lot-groupe');
+        var head = el('div', undefined, 'lot-groupe-header');
+        head.appendChild(el('span', grp.nom));
+        head.appendChild(el('span', grp.items.length + ' kit' + (grp.items.length > 1 ? 's' : ''), 'lot-count'));
+        box.appendChild(head);
+
         var grilleG = el('div', undefined, 'tuiles');
-        zone.appendChild(grilleG);
         grp.items.forEach(function (e) {
           grilleG.appendChild(creerTuileEquipement(e, type, icoType));
         });
+        box.appendChild(grilleG);
+        zone.appendChild(box);
       });
       if (!auMoinsUn) {
         carte().appendChild(el('p', 'Aucun kit enregistré.', 'gris'));
