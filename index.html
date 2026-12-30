@@ -603,13 +603,13 @@
 var API_URL = 'https://script.google.com/macros/s/AKfycbzPMPXPgQHGPh2ChNDHyy7Tf4XcKgbc6fVlR0VkapgurNstLCRaNOSsDSWNyTrdV99H/exec';
 var CATEGORIES_KITS = ['AERV', 'Médicament', 'RBR', 'Membre sectionné', 'Accouchement', 'SNV'];
 var COULEURS_RANGEMENT = [
+  ['bleu', 'Bleu', '#0284c7'],
   ['bleu-protec', 'Bleu Protec', '#0a2e63'],
   ['orange', 'Orange', '#c24e0c'],
   ['violet', 'Violet', '#6b21a8'],
   ['vert', 'Vert', '#15803d'],
   ['jaune', 'Jaune', '#a16207'],
   ['rouge', 'Rouge', '#b91c1c'],
-  ['bleu', 'Bleu', '#0284c7'],
   ['noir', 'Noir', '#1e293b']
 ];
 
@@ -1803,14 +1803,14 @@ function lots() {
       var boite = el('div', undefined, 'boite col-' + colSauvee);
       var titre = el('div', undefined, 'titre');
       var tTxt = el('div', undefined, 'titre-txt');
-      tTxt.appendChild(el('strong', '📦 ' + p));
+      tTxt.appendChild(el('strong', p));
       if (n) tTxt.appendChild(el('small', 'dans ' + parties.slice(0, n).join(' > ')));
       titre.appendChild(tTxt);
 
       if (etat.moi.admin && !completion) {
         var bGear = el('button', '⚙️', 'btn-gear');
         bGear.type = 'button';
-        bGear.title = 'Changer la couleur';
+        bGear.title = 'Modifier la section';
         bGear.onclick = function () {
           editRangementChemin = (editRangementChemin === cheminComplet ? null : cheminComplet);
           dessiner();
@@ -1821,6 +1821,23 @@ function lots() {
       boite.appendChild(titre);
 
       if (etat.moi.admin && !completion && editRangementChemin === cheminComplet) {
+        var panelEdit = el('div', undefined, 'conso');
+        panelEdit.style.borderTop = '0';
+        panelEdit.style.paddingTop = '6px';
+
+        var inpNomRang = champ(panelEdit, 'Titre de la section', 'texte', p);
+        var actsNom = el('div', undefined, 'actions');
+        bouton(actsNom, 'Renommer', function () {
+          var nv = inpNomRang.value.trim();
+          if (!nv) { message('Entrez un titre.'); return; }
+          envoyer('renommerRangement', { lot: lot.id, ancienChemin: cheminComplet, nouveauNom: nv }, function () {
+            editRangementChemin = null;
+            message('Section renommée.');
+          }, this);
+        });
+        panelEdit.appendChild(actsNom);
+
+        panelEdit.appendChild(el('label', 'Couleur'));
         var pal = el('div', undefined, 'palette-couleurs');
         COULEURS_RANGEMENT.forEach(function (cOpt) {
           var bc = el('button', cOpt[1], colSauvee === cOpt[0] ? 'choisi' : '');
@@ -1834,7 +1851,9 @@ function lots() {
           };
           pal.appendChild(bc);
         });
-        boite.appendChild(pal);
+        panelEdit.appendChild(pal);
+
+        boite.appendChild(panelEdit);
       }
 
       pile[n].appendChild(boite);
@@ -1913,7 +1932,7 @@ function lots() {
     function majApercu() {
       var sub = sousRang.value.trim();
       var full = rangementChoisi && sub ? rangementChoisi + ' > ' + sub : (rangementChoisi || sub);
-      apTexte.textContent = 'Destination : ' + (full ? '📦 ' + full : 'Racine du lot');
+      apTexte.textContent = 'Destination : ' + (full ? full : 'Racine du lot');
       return full;
     }
 
@@ -1931,7 +1950,7 @@ function lots() {
 
     ajouterBtnChemin('Racine', '');
     chemins.forEach(function (ch) {
-      ajouterBtnChemin('📦 ' + ch, ch);
+      ajouterBtnChemin(ch, ch);
     });
 
     var sousRang = champ(cMat, '2. Nouveau rangement / sous-rangement (facultatif)', 'texte');
@@ -1992,5 +2011,4 @@ function champDate(parent, libelle, valeur) {
 if (jeton) envoyer('lire', {});
 else dessiner();
 </script>
-</body>
-</html>
+
