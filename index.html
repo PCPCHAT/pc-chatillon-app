@@ -452,13 +452,13 @@
   }
   .jauge-labels { display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--gris); margin-top:4px; }
 
-  /* Listes & boîtes lots (contraste renforcé anti-mode sombre forcé) */
-  .ligne { display:flex; gap:10px; align-items:center; border-top:1px solid rgba(255,255,255,0.28); padding:11px 0; background:transparent; }
+  /* Listes & boîtes lots (couleurs configurables avec ⚙️) */
+  .ligne { display:flex; gap:8px; align-items:center; border-top:1px solid rgba(255,255,255,0.28); padding:11px 0; background:transparent; }
   .ligne span { flex:1; min-width:0; overflow-wrap:anywhere; font-size:14px; color:#ffffff; font-weight:600; }
-  .ligne input { width:74px; margin-top:0; text-align:center; background:#091f44; color:#ffffff; border:1.5px solid #93c5fd; }
-  .ligne input[type=checkbox] { width:26px; height:26px; flex:none; accent-color:var(--orange); }
+  .ligne input { width:68px; margin-top:0; text-align:center; background:#091f44; color:#ffffff; border:1.5px solid #93c5fd; padding:10px 6px; }
+  .ligne input[type=checkbox] { width:24px; height:24px; flex:none; accent-color:var(--orange); }
   .ligne label { flex:1; min-width:0; margin:0; font-size:14px; font-weight:700; text-transform:none; letter-spacing:0; color:#ffffff; }
-  .ligne button { width:auto; flex:none; margin:0; padding:8px 12px; font-size:13px; border-radius:10px; }
+  .ligne button { width:auto; flex:none; margin:0; padding:8px 10px; font-size:13px; border-radius:10px; }
 
   .boite {
     border:2px solid #93c5fd;
@@ -470,15 +470,44 @@
     background:#1e4d9b;
     color:#ffffff; margin:0 -10px; padding:10px 12px; font-size:14px;
     font-weight:800;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
   }
+  .boite .titre-txt { flex:1; min-width:0; }
   .boite .titre small { display:block; font-size:11px; color:#e2ecff; font-weight:600; margin-top:2px; }
-  .boite.dedans {
-    border:2px solid var(--orange);
-    background:#122c5c;
-    margin:10px 0;
-  }
-  .boite.dedans .titre { background:#c24e0c; color:#ffffff; font-size:13px; }
   .boite .titre + .ligne { border-top:0; }
+
+  .btn-gear {
+    width:auto !important; flex:none; margin:0 !important;
+    padding:4px 8px !important; font-size:15px !important; line-height:1;
+    background:rgba(255,255,255,0.18) !important;
+    border:1px solid rgba(255,255,255,0.35) !important;
+    border-radius:8px !important; color:#fff !important;
+  }
+  .palette-couleurs {
+    display:flex; flex-wrap:wrap; gap:6px;
+    padding:8px 0 6px;
+    border-bottom:1px solid rgba(255,255,255,0.2);
+    margin-bottom:4px;
+  }
+  .palette-couleurs button {
+    flex:1 1 auto; min-width:58px; margin:0 !important;
+    padding:6px 8px !important; font-size:11px !important; font-weight:800 !important;
+    border-radius:999px !important; border:2px solid rgba(255,255,255,0.3) !important;
+    color:#fff !important;
+  }
+  .palette-couleurs button.choisi { border-color:#fff !important; box-shadow:0 0 0 2px #04122b, 0 0 8px #fff; }
+
+  /* Thèmes de couleurs des pochettes / sous-découpages */
+  .boite.col-bleu { border-color:#60a5fa; background:#0c234d; }
+  .boite.col-bleu > .titre { background:#1e4d9b; }
+  .boite.col-orange { border-color:#f26b1d; background:#1c1d2e; }
+  .boite.col-orange > .titre { background:#c24e0c; }
+  .boite.col-violet { border-color:#a855f7; background:#1a153a; }
+  .boite.col-violet > .titre { background:#6b21a8; }
+  .boite.col-vert { border-color:#22c55e; background:#0b2b22; }
+  .boite.col-vert > .titre { background:#15803d; }
+  .boite.col-jaune { border-color:#facc15; background:#29240b; }
+  .boite.col-jaune > .titre { background:#a16207; }
 
   .conso { border-top:1px solid var(--glass-border); padding-bottom:10px; }
   .conso .ligne { border-top:0; }
@@ -565,6 +594,13 @@
 <script>
 var API_URL = 'https://script.google.com/macros/s/AKfycbzPMPXPgQHGPh2ChNDHyy7Tf4XcKgbc6fVlR0VkapgurNstLCRaNOSsDSWNyTrdV99H/exec';
 var CATEGORIES_KITS = ['AERV', 'Médicament', 'RBR', 'Membre sectionné', 'Accouchement', 'SNV'];
+var COULEURS_RANGEMENT = [
+  ['bleu', 'Bleu', '#1e4d9b'],
+  ['orange', 'Orange', '#c24e0c'],
+  ['violet', 'Violet', '#6b21a8'],
+  ['vert', 'Vert', '#15803d'],
+  ['jaune', 'Jaune', '#a16207']
+];
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(function () {});
@@ -626,6 +662,8 @@ function appelServeur(payload) {
 
 var etat = null, vue = 'accueil', ouvert = null, completion = false, jeton = garde('jeton');
 var editConsoId = null;
+var editRangementChemin = null;
+var editMatId = null;
 var pileVues = [];
 var zone = document.getElementById('zone');
 
@@ -673,19 +711,20 @@ function envoyer(action, donnees, apres, btn) {
     .catch(function (e) { echec(e, btn); });
 }
 function deconnecter() {
-  jeton = garde('jeton', ''); etat = null; vue = 'accueil'; ouvert = null; editConsoId = null; pileVues = []; dessiner();
+  jeton = garde('jeton', ''); etat = null; vue = 'accueil'; ouvert = null;
+  editConsoId = null; editRangementChemin = null; editMatId = null; pileVues = []; dessiner();
 }
 
 function allerA(nouvelleVue, idOuvert) {
   pileVues.push({ vue: vue, ouvert: ouvert, completion: completion });
   vue = nouvelleVue;
   ouvert = idOuvert !== undefined ? idOuvert : null;
-  editConsoId = null;
+  editConsoId = null; editRangementChemin = null; editMatId = null;
   dessiner();
   window.scrollTo(0, 0);
 }
 function revenir() {
-  editConsoId = null;
+  editConsoId = null; editRangementChemin = null; editMatId = null;
   if (!pileVues.length) { vue = 'accueil'; ouvert = null; }
   else {
     var prec = pileVues.pop();
@@ -695,7 +734,9 @@ function revenir() {
   window.scrollTo(0, 0);
 }
 document.getElementById('precedent').onclick = revenir;
-document.getElementById('retour').onclick = function () { pileVues = []; vue = 'accueil'; ouvert = null; editConsoId = null; dessiner(); };
+document.getElementById('retour').onclick = function () {
+  pileVues = []; vue = 'accueil'; ouvert = null; editConsoId = null; editRangementChemin = null; editMatId = null; dessiner();
+};
 document.getElementById('btn-cloche').onclick = function () { allerA('alertes', null); };
 document.getElementById('profil-pill').onclick = function () { allerA('profil', null); };
 
@@ -785,8 +826,9 @@ function dessinerTabbar() {
     b.appendChild(el('span', t[1], 'nav-ico'));
     b.appendChild(el('span', t[2]));
     b.onclick = function () {
-      if (t[0] === 'accueil') { pileVues = []; vue = 'accueil'; ouvert = null; editConsoId = null; dessiner(); window.scrollTo(0, 0); }
-      else allerA(t[0], null);
+      if (t[0] === 'accueil') {
+        pileVues = []; vue = 'accueil'; ouvert = null; editConsoId = null; editRangementChemin = null; editMatId = null; dessiner(); window.scrollTo(0, 0);
+      } else allerA(t[0], null);
     };
     nav.appendChild(b);
   });
@@ -1687,7 +1729,9 @@ function lots() {
       var d = l.dernier;
       var cls = d && d.etat === 'Complet' ? 'complet' : d && d.etat === 'Manquant' ? 'manquant' : '';
       var t = el('div', undefined, 'tuile-lot ' + cls);
-      t.onclick = function () { ouvert = l.id; completion = false; dessiner(); window.scrollTo(0, 0); };
+      t.onclick = function () {
+        ouvert = l.id; completion = false; editRangementChemin = null; editMatId = null; dessiner(); window.scrollTo(0, 0);
+      };
 
       if (l.image) {
         var imgL = el('img', undefined, 'lot-thumb');
@@ -1705,7 +1749,7 @@ function lots() {
         bComp.type = 'button';
         bComp.onclick = function (ev) {
           ev.stopPropagation();
-          ouvert = l.id; completion = true; dessiner(); window.scrollTo(0, 0);
+          ouvert = l.id; completion = true; editRangementChemin = null; editMatId = null; dessiner(); window.scrollTo(0, 0);
         };
         t.appendChild(bComp);
       }
@@ -1726,7 +1770,9 @@ function lots() {
     return;
   }
 
-  boutonRetour(zone, '← Retour aux lots', function () { ouvert = null; dessiner(); });
+  boutonRetour(zone, '← Retour aux lots', function () {
+    ouvert = null; editRangementChemin = null; editMatId = null; dessiner();
+  });
   var c = carte(), saisies = {};
   if (lot.image) {
     var imgLF = el('img', undefined, 'fiche-photo');
@@ -1740,13 +1786,51 @@ function lots() {
     while (communs < parties.length && niveaux[communs] === parties[communs]) communs++;
     pile.length = communs + 1;
     parties.slice(communs).forEach(function (p, k) {
-      var n = communs + k, boite = el('div', undefined, n ? 'boite dedans' : 'boite');
+      var n = communs + k;
+      var cheminComplet = parties.slice(0, n + 1).join(' > ');
+      var colSauvee = (lot.couleurs && lot.couleurs[cheminComplet]) || (n ? 'orange' : 'bleu');
+      var boite = el('div', undefined, 'boite col-' + colSauvee);
       var titre = el('div', undefined, 'titre');
-      titre.appendChild(el('strong', '📦 ' + p));
-      if (n) titre.appendChild(el('small', 'dans ' + parties.slice(0, n).join(' > ')));
-      boite.appendChild(titre); pile[n].appendChild(boite); pile.push(boite);
+      var tTxt = el('div', undefined, 'titre-txt');
+      tTxt.appendChild(el('strong', '📦 ' + p));
+      if (n) tTxt.appendChild(el('small', 'dans ' + parties.slice(0, n).join(' > ')));
+      titre.appendChild(tTxt);
+
+      if (etat.moi.admin && !completion) {
+        var bGear = el('button', '⚙️', 'btn-gear');
+        bGear.type = 'button';
+        bGear.title = 'Changer la couleur';
+        bGear.onclick = function () {
+          editRangementChemin = (editRangementChemin === cheminComplet ? null : cheminComplet);
+          dessiner();
+        };
+        titre.appendChild(bGear);
+      }
+
+      boite.appendChild(titre);
+
+      if (etat.moi.admin && !completion && editRangementChemin === cheminComplet) {
+        var pal = el('div', undefined, 'palette-couleurs');
+        COULEURS_RANGEMENT.forEach(function (cOpt) {
+          var bc = el('button', cOpt[1], colSauvee === cOpt[0] ? 'choisi' : '');
+          bc.type = 'button';
+          bc.style.background = cOpt[2];
+          bc.onclick = function () {
+            envoyer('majCouleurRangement', { lot: lot.id, chemin: cheminComplet, couleur: cOpt[0] }, function () {
+              editRangementChemin = null;
+              message('Couleur enregistrée.');
+            }, bc);
+          };
+          pal.appendChild(bc);
+        });
+        boite.appendChild(pal);
+      }
+
+      pile[n].appendChild(boite);
+      pile.push(boite);
     });
     niveaux = parties;
+
     var l = el('div', undefined, 'ligne');
     var co = el('input'); co.type = 'checkbox'; co.id = 'm' + m.id;
     var tx = el('label', m.nom + ' × ' + m.qte + (completion ? ' (présent : ' + m.trouve + ')' : '')); tx.htmlFor = co.id;
@@ -1754,8 +1838,31 @@ function lots() {
     co.onchange = function () { inp.hidden = co.checked; inp.value = co.checked ? m.qte : ''; };
     saisies[m.id] = inp;
     l.appendChild(co); l.appendChild(tx); l.appendChild(inp);
-    if (etat.moi.admin && !completion) bouton(l, '✕', function () { envoyer('retirerMateriel', { id: m.id }, null, this); }, 'second');
+    if (etat.moi.admin && !completion) {
+      bouton(l, '✎', function () {
+        editMatId = (editMatId === m.id ? null : m.id);
+        dessiner();
+      }, 'second');
+      bouton(l, '✕', function () { envoyer('retirerMateriel', { id: m.id }, null, this); }, 'second');
+    }
     pile[pile.length - 1].appendChild(l);
+
+    if (etat.moi.admin && !completion && editMatId === m.id) {
+      var boxEdit = el('div', undefined, 'conso');
+      var eNom = champ(boxEdit, 'Nom du matériel', 'texte', m.nom);
+      var eQte = champ(boxEdit, 'Quantité prévue', 'nombre', String(m.qte));
+      var actsE = el('div', undefined, 'actions');
+      bouton(actsE, 'Enregistrer', function () {
+        if (!eNom.value.trim()) { message('Entrez un nom.'); return; }
+        envoyer('majMateriel', { id: m.id, nom: eNom.value.trim(), qte: Math.max(1, Number(eQte.value) || 1) }, function () {
+          editMatId = null;
+          message('Matériel modifié.');
+        }, this);
+      });
+      bouton(actsE, 'Annuler', function () { editMatId = null; dessiner(); }, 'second');
+      boxEdit.appendChild(actsE);
+      pile[pile.length - 1].appendChild(boxEdit);
+    }
   });
 
   if (lot.materiel.length || completion) {
