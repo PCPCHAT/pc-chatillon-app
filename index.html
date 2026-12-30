@@ -103,7 +103,6 @@
 
   main { padding:16px 14px 28px; max-width:600px; margin:auto; }
 
-  /* Bouton retour de page bien espacé de la box en dessous */
   .btn-retour-page {
     margin:0 0 14px 0 !important;
     background:var(--glass-strong) !important;
@@ -123,20 +122,33 @@
     box-shadow:0 4px 12px rgba(0,0,0,0.22);
   }
   h2 { font-size:17px; margin:0 0 8px; font-weight:800; color:#fff; }
-  h3 { font-size:12px; margin:14px 0 6px; color:var(--gris); text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
+  h3 { font-size:12px; margin:16px 0 8px; color:var(--gris); text-transform:uppercase; letter-spacing:.06em; font-weight:800; }
   p { margin:4px 0; white-space:pre-line; overflow-wrap:anywhere; color:#fff; }
   .gris { color:var(--gris); font-size:13px; }
   .ok { color:#86efac; font-weight:700; }
   .alerte { color:#fdba74; font-weight:700; }
 
+  /* Thumbnails & Photos */
+  .thumb-ico {
+    width:46px; height:46px; border-radius:12px; object-fit:cover;
+    background:rgba(255,255,255,0.12); border:1px solid var(--glass-border);
+    display:block;
+  }
+  .veh-ico img { width:100%; height:100%; border-radius:14px; object-fit:cover; display:block; }
+  .fiche-photo {
+    width:100%; max-height:220px; object-fit:cover;
+    border-radius:12px; border:1px solid var(--glass-border);
+    margin:8px 0; display:block; background:#071d42;
+  }
+
   /* Grille de tuiles (accueil + équipements + kits) */
   .tuiles { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:12px; }
   .tuiles button {
-    position:relative; margin:0; min-height:110px;
+    position:relative; margin:0; min-height:118px;
     background:var(--glass);
     border:1.5px solid var(--glass-border);
     border-radius:var(--rayon);
-    padding:14px 12px;
+    padding:13px 12px;
     color:#fff; text-align:left;
     display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:6px;
     box-shadow:0 4px 10px rgba(0,0,0,0.22);
@@ -155,13 +167,32 @@
   .tuiles button .lot-badge {
     display:inline-block;
     font-size:10px; font-weight:700;
-    padding:3px 8px; border-radius:999px;
+    padding:2px 8px; border-radius:999px;
     background:rgba(255,255,255,0.22); color:#fff;
-    margin-top:4px;
+    margin-top:3px;
+  }
+  .tuiles button .cat-badge {
+    display:inline-block;
+    font-size:10px; font-weight:800;
+    padding:2px 8px; border-radius:999px;
+    background:rgba(242,107,29,0.35); color:#fed7aa;
+    margin-top:3px; margin-right:4px;
   }
   .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; background:var(--vert); }
   .dot.orange { background:var(--orange); }
   .dot.rouge { background:var(--rouge); }
+
+  /* Tuiles échéances véhicule (CT & Révision) */
+  .echeances-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:10px; }
+  .ech-box {
+    background:#091f44; border:1.5px solid var(--glass-border);
+    border-radius:12px; padding:10px;
+  }
+  .ech-box.perime { border-color:var(--rouge); background:#3b151e; }
+  .ech-box.bientot { border-color:var(--orange); background:#3b1f10; }
+  .ech-box.ok { border-color:var(--vert); background:#0c2f24; }
+  .ech-box small { display:block; font-size:10px; font-weight:800; color:var(--gris); text-transform:uppercase; }
+  .ech-box strong { display:block; font-size:13px; color:#fff; margin-top:3px; }
 
   /* Tuiles carrées pour Inventaires & Lots */
   .grille-lots { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
@@ -177,14 +208,8 @@
     transition:transform .08s ease, background .15s ease;
   }
   .tuile-lot:active { transform:scale(0.97); background:var(--glass-strong); }
-  .tuile-lot.complet {
-    border:2px solid var(--vert);
-    background:#0c2f24;
-  }
-  .tuile-lot.manquant {
-    border:2px solid var(--orange);
-    background:#3b1f10;
-  }
+  .tuile-lot.complet { border:2px solid var(--vert); background:#0c2f24; }
+  .tuile-lot.manquant { border:2px solid var(--orange); background:#3b1f10; }
   .tuile-lot .lot-ico { font-size:26px; line-height:1; }
   .tuile-lot .lot-nom { font-size:15px; font-weight:800; line-height:1.2; color:#fff; }
   .tuile-lot .lot-etat { font-size:11px; font-weight:700; color:var(--gris); }
@@ -214,10 +239,10 @@
   .veh-card:active { transform:scale(0.98); background:var(--glass-strong); }
   .veh-card.bord-orange { border:2px solid var(--orange); background:#3b1f10; }
   .veh-ico {
-    width:52px; height:52px; flex:none; border-radius:14px;
+    width:54px; height:54px; flex:none; border-radius:14px;
     background:var(--glass-strong);
     display:flex; align-items:center; justify-content:center;
-    font-size:28px;
+    font-size:28px; overflow:hidden;
   }
   .veh-info { flex:1; min-width:0; }
   .veh-info strong { display:block; font-size:16px; letter-spacing:.02em; color:#fff; }
@@ -346,9 +371,7 @@
     background:var(--glass-strong); border:1.5px solid var(--glass-border); border-radius:12px;
     color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
   }
-  .tuiles-veh-select button.choisi {
-    background:#3b1f10; border:2px solid var(--orange);
-  }
+  .tuiles-veh-select button.choisi { background:#3b1f10; border:2px solid var(--orange); }
   .tuiles-veh-select button strong { font-size:14px; color:#fff; }
   .tuiles-veh-select button small { font-size:11px; color:var(--gris); font-weight:500; }
 
@@ -369,7 +392,7 @@
   }
   .jauge-labels { display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--gris); margin-top:4px; }
 
-  /* Listes & boîtes lots (fort contraste, pas de ton sur ton) */
+  /* Listes & boîtes lots */
   .ligne { display:flex; gap:10px; align-items:center; border-top:1px solid rgba(255,255,255,0.2); padding:10px 0; }
   .ligne span { flex:1; min-width:0; overflow-wrap:anywhere; font-size:14px; color:#fff; }
   .ligne input { width:74px; margin-top:0; text-align:center; background:#091f44; color:#fff; border:1.5px solid var(--glass-border); }
@@ -394,10 +417,7 @@
     background:#0d254d;
     margin:10px 0;
   }
-  .boite.dedans .titre {
-    background:#9a3e0a;
-    color:#ffffff; font-size:13px;
-  }
+  .boite.dedans .titre { background:#9a3e0a; color:#ffffff; font-size:13px; }
   .boite .titre + .ligne { border-top:0; }
 
   .conso { border-top:1px solid var(--glass-border); padding-bottom:10px; }
@@ -483,7 +503,8 @@
 <div id="chargement" hidden><div class="spinner"></div><span>Chargement…</span></div>
 <div id="message" role="status" hidden></div>
 <script>
-var API_URL = 'https://script.google.com/macros/s/AKfycbzPMPXPgQHGPh2ChNDHyy7Tf4XcKgbc6fVlR0VkapgurNstLCRaNOSsDSWNyTrdV99H/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbxbZtdHw05xVcxjzQLaXt4pU8xs40JUm6vM7ZA02JGd8yXntbvJ_tkLFvhXlOoxQIZmzQ/exec';
+var CATEGORIES_KITS = ['AERV', 'Médicament', 'RBR', 'Membre sectionné', 'Accouchement', 'SNV'];
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(function () {});
@@ -496,6 +517,25 @@ function creerLogo() {
   img.alt = 'Protection Civile';
   wrap.appendChild(img);
   return wrap;
+}
+
+function compresserImage(file, maxDim, callback) {
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    var img = new Image();
+    img.onload = function () {
+      var w = img.width, h = img.height;
+      if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+      else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      callback(canvas.toDataURL('image/jpeg', 0.8), 'image/jpeg', file.name || 'photo.jpg');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 function montrerChargement(actif) {
@@ -854,7 +894,39 @@ function vueProfil() {
   bouton(zone, 'Se déconnecter', deconnecter, 'incident');
 }
 
-/* VÉHICULES */
+/* Helper bloc upload photo admin */
+function ajouterBlocPhoto(parent, urlActuelle, actionMaj, idItem) {
+  var cPh = carte();
+  cPh.appendChild(el('h2', '📷 Photo personnalisée'));
+  if (urlActuelle) {
+    var img = el('img', undefined, 'fiche-photo');
+    img.src = urlActuelle;
+    img.alt = 'Photo actuelle';
+    cPh.appendChild(img);
+  }
+  var inp = el('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.hidden = true;
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    compresserImage(f, 360, function (b64, mime, nom) {
+      envoyer(actionMaj, { id: idItem, base64: b64, mimeType: mime, nom: nom }, function () {
+        message('Photo enregistrée.');
+      });
+    });
+  };
+  cPh.appendChild(inp);
+  var acts = el('div', undefined, 'actions');
+  bouton(acts, urlActuelle ? 'Changer la photo' : 'Ajouter une photo', function () { inp.click(); }, 'second');
+  if (urlActuelle) {
+    supprimer(acts, 'Retirer', actionMaj, { id: idItem, retirer: true }, function () { message('Photo retirée.'); });
+  }
+  cPh.appendChild(acts);
+}
+
+/* VÉHICULES (avec CT, Révision et Photo) */
 function carnet() {
   var vChoisi = (etat.vehicules || []).filter(function (v) { return v.id === ouvert; })[0];
 
@@ -867,7 +939,15 @@ function carnet() {
       card.type = 'button';
       card.onclick = function () { ouvert = v.id; dessiner(); window.scrollTo(0, 0); };
 
-      card.appendChild(el('div', '🚑', 'veh-ico'));
+      var ico = el('div', undefined, 'veh-ico');
+      if (v.image) {
+        var img = el('img'); img.src = v.image; img.alt = v.nom;
+        ico.appendChild(img);
+      } else {
+        ico.textContent = '🚑';
+      }
+      card.appendChild(ico);
+
       var info = el('div', undefined, 'veh-info');
       info.appendChild(el('strong', v.nom));
       if (v.immat) info.appendChild(el('small', v.immat));
@@ -893,8 +973,30 @@ function carnet() {
 
   boutonRetour(zone, '← Tous les véhicules', function () { ouvert = null; dessiner(); });
   var cInfo = carte();
+  if (vChoisi.image) {
+    var imgV = el('img', undefined, 'fiche-photo');
+    imgV.src = vChoisi.image; imgV.alt = vChoisi.nom;
+    cInfo.appendChild(imgV);
+  }
   cInfo.appendChild(el('h2', vChoisi.nom + (vChoisi.immat ? ' (' + vChoisi.immat + ')' : '')));
   cInfo.appendChild(el('p', 'Km : ' + (vChoisi.km || '—') + (vChoisi.essence ? ' • Essence : ' + vChoisi.essence : ''), 'gris'));
+
+  /* Échéances permanentes CT & Révision */
+  var eg = el('div', undefined, 'echeances-grid');
+  var boxCT = el('div', undefined, 'ech-box ' + (vChoisi.prochainCTStatut || ''));
+  boxCT.appendChild(el('small', 'Prochain CT'));
+  boxCT.appendChild(el('strong', vChoisi.prochainCTAff || 'Non renseigné'));
+  eg.appendChild(boxCT);
+
+  var boxRev = el('div', undefined, 'ech-box ' + (vChoisi.prochaineRevStatut || ''));
+  boxRev.appendChild(el('small', 'Prochaine révision'));
+  var revTxt = [];
+  if (vChoisi.prochaineRevDateAff) revTxt.push(vChoisi.prochaineRevDateAff);
+  if (vChoisi.prochaineRevKm !== null) revTxt.push(vChoisi.prochaineRevKm + ' km');
+  boxRev.appendChild(el('strong', revTxt.length ? revTxt.join(' / ') : 'Non renseigné'));
+  eg.appendChild(boxRev);
+  cInfo.appendChild(eg);
+
   (etat.anomalies || []).filter(function (a) { return a.vehicule === vChoisi.nom; }).forEach(function (a) {
     var l = el('div', undefined, 'ligne');
     l.appendChild(el('span', a.anomalie, 'alerte'));
@@ -902,46 +1004,66 @@ function carnet() {
     cInfo.appendChild(l);
   });
 
-  if (!etat.moi.chauffeur) return;
-  var c = carte();
-  c.appendChild(el('h2', 'Nouveau trajet'));
-  var motifVal = '';
-  c.appendChild(el('label', 'Motif du trajet'));
-  var zMot = el('div', undefined, 'groupe-boutons');
-  c.appendChild(zMot);
-  (etat.motifs || []).forEach(function (m) {
-    var bm = el('button', m); bm.type = 'button';
-    bm.onclick = function () {
-      motifVal = m;
-      Array.prototype.forEach.call(zMot.children, function (x) { x.classList.remove('choisi'); });
-      bm.classList.add('choisi');
-    };
-    zMot.appendChild(bm);
-  });
+  if (etat.moi.chauffeur) {
+    var c = carte();
+    c.appendChild(el('h2', 'Nouveau trajet'));
+    var motifVal = '';
+    c.appendChild(el('label', 'Motif du trajet'));
+    var zMot = el('div', undefined, 'groupe-boutons');
+    c.appendChild(zMot);
+    (etat.motifs || []).forEach(function (m) {
+      var bm = el('button', m); bm.type = 'button';
+      bm.onclick = function () {
+        motifVal = m;
+        Array.prototype.forEach.call(zMot.children, function (x) { x.classList.remove('choisi'); });
+        bm.classList.add('choisi');
+      };
+      zMot.appendChild(bm);
+    });
 
-  var km = champ(c, 'Kilométrage à l\'arrivée', 'nombre');
-  var niveaux = ['1/4', '1/2', '3/4', 'Plein'], idx = 3;
-  c.appendChild(el('label', 'Niveau d\'essence au retour'));
-  var wrap = el('div', undefined, 'jauge-wrap');
-  var jh = el('div', undefined, 'jauge-header');
-  jh.appendChild(el('span', '⛽ Jauge'));
-  var jv = el('span', niveaux[idx]);
-  jh.appendChild(jv);
-  wrap.appendChild(jh);
-  var sl = el('input'); sl.type = 'range'; sl.min = '0'; sl.max = '3'; sl.step = '1'; sl.value = '3'; sl.className = 'jauge-slider';
-  sl.oninput = function () { idx = Number(sl.value); jv.textContent = niveaux[idx]; };
-  wrap.appendChild(sl);
-  var jl = el('div', undefined, 'jauge-labels');
-  niveaux.forEach(function (n) { jl.appendChild(el('span', n)); });
-  wrap.appendChild(jl);
-  c.appendChild(wrap);
+    var km = champ(c, 'Kilométrage à l\'arrivée', 'nombre');
+    var niveaux = ['1/4', '1/2', '3/4', 'Plein'], idx = 3;
+    c.appendChild(el('label', 'Niveau d\'essence au retour'));
+    var wrap = el('div', undefined, 'jauge-wrap');
+    var jh = el('div', undefined, 'jauge-header');
+    jh.appendChild(el('span', '⛽ Jauge'));
+    var jv = el('span', niveaux[idx]);
+    jh.appendChild(jv);
+    wrap.appendChild(jh);
+    var sl = el('input'); sl.type = 'range'; sl.min = '0'; sl.max = '3'; sl.step = '1'; sl.value = '3'; sl.className = 'jauge-slider';
+    sl.oninput = function () { idx = Number(sl.value); jv.textContent = niveaux[idx]; };
+    wrap.appendChild(sl);
+    var jl = el('div', undefined, 'jauge-labels');
+    niveaux.forEach(function (n) { jl.appendChild(el('span', n)); });
+    wrap.appendChild(jl);
+    c.appendChild(wrap);
 
-  var pb = champ(c, 'Anomalie ou dégât (facultatif)', 'long');
-  bouton(c, 'Enregistrer le trajet', function () {
-    if (!motifVal) { message('Choisissez un motif.'); return; }
-    envoyer('trajet', { vehicule: vChoisi.id, motif: motifVal, km: km.value, niveau: niveaux[idx], litres: '', euros: '', anomalie: pb.value },
-      function () { ouvert = null; message('Trajet enregistré.'); }, this);
-  });
+    var pb = champ(c, 'Anomalie ou dégât (facultatif)', 'long');
+    bouton(c, 'Enregistrer le trajet', function () {
+      if (!motifVal) { message('Choisissez un motif.'); return; }
+      envoyer('trajet', { vehicule: vChoisi.id, motif: motifVal, km: km.value, niveau: niveaux[idx], litres: '', euros: '', anomalie: pb.value },
+        function () { ouvert = null; message('Trajet enregistré.'); }, this);
+    });
+  }
+
+  /* Édition admin des échéances CT / Révision & photo du véhicule */
+  if (etat.moi.admin) {
+    var cEch = carte();
+    cEch.appendChild(el('h2', '🛠️ Régler CT & Révision'));
+    var dCT = champDate(cEch, 'Prochain contrôle technique', vChoisi.prochainCT);
+    var dRev = champDate(cEch, 'Prochaine révision (date)', vChoisi.prochaineRevDate);
+    var kRev = champ(cEch, 'Prochaine révision (km)', 'nombre', vChoisi.prochaineRevKm !== null ? String(vChoisi.prochaineRevKm) : '');
+    bouton(cEch, 'Enregistrer les échéances', function () {
+      envoyer('majEcheancesVehicule', {
+        id: vChoisi.id,
+        prochainCT: dCT.value,
+        prochaineRevDate: dRev.value,
+        prochaineRevKm: kRev.value
+      }, function () { message('Échéances mises à jour.'); }, this);
+    });
+
+    ajouterBlocPhoto(zone, vChoisi.image, 'majImageVehicule', vChoisi.id);
+  }
 }
 
 /* HISTORIQUE */
@@ -1070,7 +1192,43 @@ function entretien() {
   }
 }
 
-/* ÉLECTRONIQUE & KITS en tuiles (contour vert si tout OK + affectation kit → lot) */
+/* Helper rendu d'une tuile équipement / kit */
+function creerTuileEquipement(e, type, icoType) {
+  var st = pire(e.consommables);
+  var nb = (e.consommables || []).filter(function (k) { return k.statut !== 'ok'; }).length;
+  var cls = st === 'perime' ? 'bord-rouge' : st === 'bientot' ? 'bord-orange' : st === 'ok' ? 'bord-vert' : '';
+  var b = el('button', undefined, cls); b.type = 'button';
+  b.onclick = function () { ouvert = e.id; editConsoId = null; dessiner(); window.scrollTo(0, 0); };
+
+  if (e.image) {
+    var img = el('img', undefined, 'thumb-ico');
+    img.src = e.image; img.alt = e.nom;
+    b.appendChild(img);
+  } else {
+    b.appendChild(el('span', icoType, 'icone'));
+  }
+
+  var txt = el('div');
+  txt.appendChild(el('strong', e.nom));
+
+  var badges = el('div');
+  if (type === 'kit' && e.categorieKit) {
+    badges.appendChild(el('span', e.categorieKit, 'cat-badge'));
+  }
+  txt.appendChild(badges);
+
+  if (e.prochainePeremptionAff) {
+    var pCls = e.prochainePeremptionStatut === 'perime' ? 'txt-rouge' : e.prochainePeremptionStatut === 'bientot' ? 'txt-orange' : 'txt-vert';
+    var prefix = e.prochainePeremptionStatut === 'perime' ? 'Périmé : ' : 'Proch. : ';
+    txt.appendChild(el('small', prefix + e.prochainePeremptionAff, pCls));
+  } else {
+    txt.appendChild(el('small', nb ? nb + ' alerte(s)' : e.consommables.length + ' élément(s)', ''));
+  }
+  b.appendChild(txt);
+  return b;
+}
+
+/* ÉLECTRONIQUE & KITS (regroupés par lot pour les kits + catégorie + photo + prochaine péremption) */
 function equipements(type) {
   var mot = type === 'kit' ? 'kit' : 'matériel électronique';
   var icoType = type === 'kit' ? '🧰' : '🔋';
@@ -1079,53 +1237,92 @@ function equipements(type) {
 
   if (!choisi) {
     zone.appendChild(el('h2', type === 'kit' ? 'Kits' : 'Électronique'));
-    var grille = el('div', undefined, 'tuiles');
-    zone.appendChild(grille);
-    les.forEach(function (e) {
-      var st = pire(e.consommables);
-      var nb = (e.consommables || []).filter(function (k) { return k.statut !== 'ok'; }).length;
-      var cls = st === 'perime' ? 'bord-rouge' : st === 'bientot' ? 'bord-orange' : st === 'ok' ? 'bord-vert' : '';
-      var b = el('button', undefined, cls); b.type = 'button';
-      b.onclick = function () { ouvert = e.id; editConsoId = null; dessiner(); window.scrollTo(0, 0); };
-      b.appendChild(el('span', icoType, 'icone'));
-      var txt = el('div');
-      txt.appendChild(el('strong', e.nom));
-      txt.appendChild(el('small', nb ? nb + ' alerte(s)' : e.consommables.length + ' élément(s)', st === 'perime' ? 'txt-rouge' : st === 'bientot' ? 'txt-orange' : st === 'ok' ? 'txt-vert' : ''));
-      if (type === 'kit' && e.lotNom) {
-        txt.appendChild(el('span', '📦 ' + e.lotNom, 'lot-badge'));
+
+    if (type === 'kit') {
+      // Regroupement par lot
+      var groupes = {};
+      var ordreLots = [];
+      (etat.lots || []).forEach(function (l) {
+        groupes[l.id] = { nom: '📦 ' + l.nom, items: [] };
+        ordreLots.push(l.id);
+      });
+      groupes['_sans'] = { nom: 'Sans lot affecté', items: [] };
+      les.forEach(function (k) {
+        var key = k.idLot && groupes[k.idLot] ? k.idLot : '_sans';
+        groupes[key].items.push(k);
+      });
+      ordreLots.push('_sans');
+
+      var auMoinsUn = false;
+      ordreLots.forEach(function (key) {
+        var grp = groupes[key];
+        if (!grp.items.length) return;
+        auMoinsUn = true;
+        zone.appendChild(el('h3', grp.nom + ' (' + grp.items.length + ')'));
+        var grilleG = el('div', undefined, 'tuiles');
+        zone.appendChild(grilleG);
+        grp.items.forEach(function (e) {
+          grilleG.appendChild(creerTuileEquipement(e, type, icoType));
+        });
+      });
+      if (!auMoinsUn) {
+        carte().appendChild(el('p', 'Aucun kit enregistré.', 'gris'));
       }
-      b.appendChild(txt);
-      grille.appendChild(b);
-    });
+    } else {
+      var grille = el('div', undefined, 'tuiles');
+      zone.appendChild(grille);
+      les.forEach(function (e) {
+        grille.appendChild(creerTuileEquipement(e, type, icoType));
+      });
+    }
+
     if (etat.moi.admin) {
       var a = carte();
       a.appendChild(el('h2', 'Ajouter un ' + mot));
       var nouveau = champ(a, 'Nom', 'texte');
       var idLotNew = '';
-      if (type === 'kit' && (etat.lots || []).length) {
-        a.appendChild(el('label', 'Affecter à un lot (facultatif)'));
-        var gLotNew = el('div', undefined, 'groupe-boutons');
-        a.appendChild(gLotNew);
-        var bAucun = el('button', 'Aucun', 'choisi'); bAucun.type = 'button';
-        bAucun.onclick = function () {
-          idLotNew = '';
-          Array.prototype.forEach.call(gLotNew.children, function (x) { x.classList.remove('choisi'); });
-          bAucun.classList.add('choisi');
-        };
-        gLotNew.appendChild(bAucun);
-        (etat.lots || []).forEach(function (l) {
-          var bl = el('button', '📦 ' + l.nom); bl.type = 'button';
-          bl.onclick = function () {
-            idLotNew = l.id;
-            Array.prototype.forEach.call(gLotNew.children, function (x) { x.classList.remove('choisi'); });
-            bl.classList.add('choisi');
+      var catKitNew = '';
+
+      if (type === 'kit') {
+        a.appendChild(el('label', 'Catégorie de kit'));
+        var gCatNew = el('div', undefined, 'groupe-boutons');
+        a.appendChild(gCatNew);
+        CATEGORIES_KITS.forEach(function (cat) {
+          var bc = el('button', cat); bc.type = 'button';
+          bc.onclick = function () {
+            catKitNew = (catKitNew === cat ? '' : cat);
+            Array.prototype.forEach.call(gCatNew.children, function (x) { x.classList.remove('choisi'); });
+            if (catKitNew) bc.classList.add('choisi');
           };
-          gLotNew.appendChild(bl);
+          gCatNew.appendChild(bc);
         });
+
+        if ((etat.lots || []).length) {
+          a.appendChild(el('label', 'Affecter à un lot (facultatif)'));
+          var gLotNew = el('div', undefined, 'groupe-boutons');
+          a.appendChild(gLotNew);
+          var bAucun = el('button', 'Aucun', 'choisi'); bAucun.type = 'button';
+          bAucun.onclick = function () {
+            idLotNew = '';
+            Array.prototype.forEach.call(gLotNew.children, function (x) { x.classList.remove('choisi'); });
+            bAucun.classList.add('choisi');
+          };
+          gLotNew.appendChild(bAucun);
+          (etat.lots || []).forEach(function (l) {
+            var bl = el('button', '📦 ' + l.nom); bl.type = 'button';
+            bl.onclick = function () {
+              idLotNew = l.id;
+              Array.prototype.forEach.call(gLotNew.children, function (x) { x.classList.remove('choisi'); });
+              bl.classList.add('choisi');
+            };
+            gLotNew.appendChild(bl);
+          });
+        }
       }
+
       bouton(a, 'Ajouter', function () {
         if (!nouveau.value.trim()) { message('Entrez un nom.'); return; }
-        envoyer('ajouterEquipement', { type: type, nom: nouveau.value.trim(), idLot: idLotNew }, function () { message('Ajouté.'); }, this);
+        envoyer('ajouterEquipement', { type: type, nom: nouveau.value.trim(), idLot: idLotNew, categorieKit: catKitNew }, function () { message('Ajouté.'); }, this);
       });
     }
     return;
@@ -1133,10 +1330,18 @@ function equipements(type) {
 
   boutonRetour(zone, '← Retour', function () { ouvert = null; editConsoId = null; dessiner(); });
   var c = carte();
-  c.appendChild(el('h2', icoType + ' ' + choisi.nom));
-  if (type === 'kit' && choisi.lotNom) {
-    c.appendChild(el('p', 'Affecté au lot : 📦 ' + choisi.lotNom, 'gris'));
+  if (choisi.image) {
+    var imgEq = el('img', undefined, 'fiche-photo');
+    imgEq.src = choisi.image; imgEq.alt = choisi.nom;
+    c.appendChild(imgEq);
   }
+  c.appendChild(el('h2', icoType + ' ' + choisi.nom));
+  var infosEq = [];
+  if (type === 'kit' && choisi.categorieKit) infosEq.push('Catégorie : ' + choisi.categorieKit);
+  if (type === 'kit' && choisi.lotNom) infosEq.push('Lot : ' + choisi.lotNom);
+  if (choisi.prochainePeremptionAff) infosEq.push('Prochaine péremption : ' + choisi.prochainePeremptionAff);
+  if (infosEq.length) c.appendChild(el('p', infosEq.join(' • '), 'gris'));
+
   if (!(choisi.consommables || []).length) {
     c.appendChild(el('p', 'Aucun consommable.', 'gris'));
   } else {
@@ -1157,8 +1362,20 @@ function equipements(type) {
     });
   }
 
-  /* Affectation rapide du kit à un lot de secours (admin) */
+  /* Gestion admin : Catégorie & Affectation lot pour un kit */
   if (etat.moi.admin && type === 'kit') {
+    var cCat = carte();
+    cCat.appendChild(el('h2', '🏷️ Catégorie du kit'));
+    var gCat = el('div', undefined, 'groupe-boutons');
+    cCat.appendChild(gCat);
+    CATEGORIES_KITS.forEach(function (cat) {
+      var bc = el('button', cat, choisi.categorieKit === cat ? 'choisi' : ''); bc.type = 'button';
+      bc.onclick = function () {
+        envoyer('categoriserEquipement', { id: choisi.id, categorieKit: cat }, function () { message('Catégorie enregistrée.'); }, this);
+      };
+      gCat.appendChild(bc);
+    });
+
     var cAff = carte();
     cAff.appendChild(el('h2', '📦 Lot de secours affecté'));
     var gAff = el('div', undefined, 'groupe-boutons');
@@ -1196,6 +1413,8 @@ function equipements(type) {
     a2.appendChild(el('h2', 'Ajouter un consommable'));
     var nom = champ(a2, 'Nom', 'texte'), date = champDate(a2, 'Date de péremption');
     bouton(a2, 'Ajouter', function () { envoyer('ajouterConsommable', { equipement: choisi.id, nom: nom.value, date: date.value }, null, this); });
+
+    ajouterBlocPhoto(zone, choisi.image, 'majImageEquipement', choisi.id);
     supprimer(zone, 'Supprimer ce ' + mot, 'retirerEquipement', { id: choisi.id }, function () { ouvert = null; });
   }
 }
@@ -1284,7 +1503,6 @@ function incident() {
 
   var dateInc = champDate(c, 'Date', new Date().toISOString().slice(0, 10));
 
-  /* Activité en tuiles cliquables */
   c.appendChild(el('label', 'Activité'));
   var zAct = el('div', undefined, 'groupe-boutons');
   c.appendChild(zAct);
