@@ -498,8 +498,9 @@
   .palette-couleurs button.choisi { border-color:#fff !important; box-shadow:0 0 0 2px #04122b, 0 0 8px #fff; }
 
   /* Thèmes de couleurs des pochettes / sous-découpages */
-  .boite.col-bleu { border-color:#60a5fa; background:#0c234d; }
-  .boite.col-bleu > .titre { background:#1e4d9b; }
+ 
+  .boite.col-bleu-protec { border-color:#60a5fa; background:#081a38; }
+  .boite.col-bleu-protec > .titre { background:#0a2e63; }
   .boite.col-orange { border-color:#f26b1d; background:#1c1d2e; }
   .boite.col-orange > .titre { background:#c24e0c; }
   .boite.col-violet { border-color:#a855f7; background:#1a153a; }
@@ -512,6 +513,8 @@
   .boite.col-rouge > .titre { background:#b91c1c; }
   .boite.col-noir { border-color:#94a3b8; background:#0b0f17; }
   .boite.col-noir > .titre { background:#1e293b; }
+  .boite.col-bleu { border-color:#38bdf8; background:#0c234d; }
+  .boite.col-bleu > .titre { background:#0284c7; }
 
 
   .conso { border-top:1px solid var(--glass-border); padding-bottom:10px; }
@@ -600,12 +603,13 @@
 var API_URL = 'https://script.google.com/macros/s/AKfycbzPMPXPgQHGPh2ChNDHyy7Tf4XcKgbc6fVlR0VkapgurNstLCRaNOSsDSWNyTrdV99H/exec';
 var CATEGORIES_KITS = ['AERV', 'Médicament', 'RBR', 'Membre sectionné', 'Accouchement', 'SNV'];
 var COULEURS_RANGEMENT = [
-  ['bleu', 'Bleu', '#1e4d9b'],
+  ['bleu-protec', 'Bleu Protec', '#0a2e63'],
   ['orange', 'Orange', '#c24e0c'],
   ['violet', 'Violet', '#6b21a8'],
   ['vert', 'Vert', '#15803d'],
   ['jaune', 'Jaune', '#a16207'],
   ['rouge', 'Rouge', '#b91c1c'],
+  ['bleu', 'Bleu', '#0284c7'],
   ['noir', 'Noir', '#1e293b']
 ];
 
