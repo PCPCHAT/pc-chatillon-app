@@ -20,11 +20,8 @@
     --texte:#ffffff;
     --gris:#d8e6f8;
     --orange:#f26b1d;
-    --orange-soft:rgba(242,107,29,0.28);
     --rouge:#ff4d5a;
-    --rouge-soft:rgba(255,77,90,0.28);
     --vert:#22c55e;
-    --vert-soft:rgba(34,197,94,0.24);
     --jaune:#f5b014;
     --rayon:16px;
   }
@@ -37,7 +34,7 @@
     font:15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
     padding-bottom:calc(82px + env(safe-area-inset-bottom));
   }
-  
+
   /* Header fixe */
   header {
     position:sticky; top:0; z-index:30;
@@ -128,23 +125,29 @@
   .ok { color:#86efac; font-weight:700; }
   .alerte { color:#fdba74; font-weight:700; }
 
-  /* Thumbnails & Photos */
+  /* Thumbnails & Photos détourées (PNG transparent conservé) */
   .thumb-ico {
-    width:46px; height:46px; border-radius:12px; object-fit:cover;
-    background:rgba(255,255,255,0.12); border:1px solid var(--glass-border);
-    display:block;
+    width:52px; height:52px; border-radius:10px; object-fit:contain;
+    background:transparent; display:block;
   }
-  .veh-ico img { width:100%; height:100%; border-radius:14px; object-fit:cover; display:block; }
+  .lot-thumb {
+    width:62px; height:62px; object-fit:contain;
+    background:transparent; display:block; margin:0 auto;
+  }
+  .veh-ico img {
+    width:100%; height:100%; object-fit:contain;
+    background:transparent; display:block;
+  }
   .fiche-photo {
-    width:100%; max-height:220px; object-fit:cover;
-    border-radius:12px; border:1px solid var(--glass-border);
-    margin:8px 0; display:block; background:#071d42;
+    width:100%; max-height:220px; object-fit:contain;
+    background:transparent;
+    margin:8px 0; display:block;
   }
 
-  /* Grille de tuiles (accueil + équipements + kits) */
+  /* Grille de tuiles (accueil + équipements + kits) — fond bleu marine net + bordure franche */
   .tuiles { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:12px; }
   .tuiles button {
-    position:relative; margin:0; min-height:118px;
+    position:relative; margin:0; min-height:122px;
     background:var(--glass);
     border:1.5px solid var(--glass-border);
     border-radius:var(--rayon);
@@ -155,44 +158,44 @@
     transition:transform .08s ease, background .15s ease;
   }
   .tuiles button:active { transform:scale(0.97); background:var(--glass-strong); }
-  .tuiles button.bord-vert { border:2px solid var(--vert); background:#0c2f24; }
-  .tuiles button.bord-orange { border:2px solid var(--orange); background:#3b1f10; }
-  .tuiles button.bord-rouge { border:2px solid var(--rouge); background:#3b151e; }
-  .tuiles button .icone { font-size:26px; line-height:1; }
+  .tuiles button.bord-vert { border:2px solid var(--vert); background:var(--glass); }
+  .tuiles button.bord-orange { border:2px solid var(--orange); background:var(--glass); }
+  .tuiles button.bord-rouge { border:2px solid var(--rouge); background:var(--glass); }
+  .tuiles button .icone { font-size:28px; line-height:1; }
   .tuiles button strong { display:block; font-size:15px; font-weight:800; color:#fff; }
-  .tuiles button small { display:block; font-size:12px; font-weight:600; color:var(--gris); }
-  .tuiles button small.txt-vert { color:#86efac; }
-  .tuiles button small.txt-orange { color:#fdba74; }
-  .tuiles button small.txt-rouge { color:#fca5a5; }
-  .tuiles button .lot-badge {
-    display:inline-block;
-    font-size:10px; font-weight:700;
-    padding:2px 8px; border-radius:999px;
-    background:rgba(255,255,255,0.22); color:#fff;
-    margin-top:3px;
-  }
+  .tuiles button small { display:block; font-size:12px; font-weight:700; color:#ffffff; }
+  .tuiles button small.txt-vert { color:#bbf7d0; }
+  .tuiles button small.txt-orange { color:#fed7aa; }
+  .tuiles button small.txt-rouge { color:#fecaca; }
   .tuiles button .cat-badge {
     display:inline-block;
     font-size:10px; font-weight:800;
     padding:2px 8px; border-radius:999px;
-    background:rgba(242,107,29,0.35); color:#fed7aa;
+    background:rgba(242,107,29,0.45); color:#fff;
     margin-top:3px; margin-right:4px;
   }
   .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; background:var(--vert); }
   .dot.orange { background:var(--orange); }
   .dot.rouge { background:var(--rouge); }
 
-  /* Tuiles échéances véhicule (CT & Révision) */
-  .echeances-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:10px; }
+  /* Tuiles échéances véhicule (CT & Révision) hyper visibles */
+  .echeances-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; width:100%; }
   .ech-box {
-    background:#091f44; border:1.5px solid var(--glass-border);
-    border-radius:12px; padding:10px;
+    background:#091f44; border:2px solid rgba(255,255,255,0.28);
+    border-radius:11px; padding:8px 10px; text-align:left;
   }
-  .ech-box.perime { border-color:var(--rouge); background:#3b151e; }
-  .ech-box.bientot { border-color:var(--orange); background:#3b1f10; }
-  .ech-box.ok { border-color:var(--vert); background:#0c2f24; }
-  .ech-box small { display:block; font-size:10px; font-weight:800; color:var(--gris); text-transform:uppercase; }
-  .ech-box strong { display:block; font-size:13px; color:#fff; margin-top:3px; }
+  .ech-box.ok { border-color:var(--vert); background:#091f44; }
+  .ech-box.bientot { border-color:var(--orange); background:#091f44; }
+  .ech-box.perime { border-color:var(--rouge); background:#091f44; }
+  .ech-box small {
+    display:inline-block; font-size:10px; font-weight:800;
+    padding:2px 6px; border-radius:6px; text-transform:uppercase;
+    background:rgba(255,255,255,0.16); color:#fff;
+  }
+  .ech-box.ok small { background:var(--vert); color:#042411; }
+  .ech-box.bientot small { background:var(--orange); color:#fff; }
+  .ech-box.perime small { background:var(--rouge); color:#fff; }
+  .ech-box strong { display:block; font-size:13px; color:#fff; margin-top:4px; font-weight:800; }
 
   /* Tuiles carrées pour Inventaires & Lots */
   .grille-lots { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
@@ -201,23 +204,23 @@
     background:var(--glass);
     border:2px solid var(--glass-border);
     border-radius:18px;
-    padding:14px 12px;
+    padding:12px 10px;
     display:flex; flex-direction:column; justify-content:space-between; align-items:center;
     text-align:center; color:#fff;
     box-shadow:0 4px 12px rgba(0,0,0,0.22);
     transition:transform .08s ease, background .15s ease;
   }
   .tuile-lot:active { transform:scale(0.97); background:var(--glass-strong); }
-  .tuile-lot.complet { border:2px solid var(--vert); background:#0c2f24; }
-  .tuile-lot.manquant { border:2px solid var(--orange); background:#3b1f10; }
-  .tuile-lot .lot-ico { font-size:26px; line-height:1; }
-  .tuile-lot .lot-nom { font-size:15px; font-weight:800; line-height:1.2; color:#fff; }
-  .tuile-lot .lot-etat { font-size:11px; font-weight:700; color:var(--gris); }
-  .tuile-lot.complet .lot-etat { color:#86efac; }
-  .tuile-lot.manquant .lot-etat { color:#fdba74; }
+  .tuile-lot.complet { border:2px solid var(--vert); background:var(--glass); }
+  .tuile-lot.manquant { border:2px solid var(--orange); background:var(--glass); }
+  .tuile-lot .lot-ico { font-size:28px; line-height:1; }
+  .tuile-lot .lot-nom { font-size:14px; font-weight:800; line-height:1.2; color:#fff; }
+  .tuile-lot .lot-etat { font-size:11px; font-weight:700; color:#ffffff; }
+  .tuile-lot.complet .lot-etat { color:#bbf7d0; }
+  .tuile-lot.manquant .lot-etat { color:#fed7aa; }
   .tuile-lot .lot-ref {
     font-size:11px; font-weight:700;
-    padding:3px 9px; border-radius:999px;
+    padding:2px 9px; border-radius:999px;
     background:rgba(255,255,255,0.22); color:#fff;
   }
   .tuile-lot button.btn-reassort {
@@ -225,24 +228,25 @@
     background:var(--orange); color:#fff; width:100%;
   }
 
-  /* Cartes véhicules horizontales */
+  /* Cartes véhicules avec CT & Révision intégrés en cadres visibles */
   .veh-card {
-    width:100%; margin:0 0 11px; padding:14px;
+    width:100%; margin:0 0 12px; padding:14px;
     background:var(--glass);
     border:1.5px solid var(--glass-border);
     border-radius:var(--rayon);
     color:#fff; text-align:left;
-    display:flex; align-items:center; gap:12px;
+    display:flex; flex-direction:column; gap:8px;
     box-shadow:0 4px 10px rgba(0,0,0,0.22);
     transition:transform .08s ease;
   }
   .veh-card:active { transform:scale(0.98); background:var(--glass-strong); }
-  .veh-card.bord-orange { border:2px solid var(--orange); background:#3b1f10; }
+  .veh-card.bord-orange { border:2px solid var(--orange); background:var(--glass); }
+  .veh-top { display:flex; align-items:center; gap:12px; width:100%; }
   .veh-ico {
-    width:54px; height:54px; flex:none; border-radius:14px;
-    background:var(--glass-strong);
+    width:62px; height:62px; flex:none; border-radius:12px;
+    background:transparent;
     display:flex; align-items:center; justify-content:center;
-    font-size:28px; overflow:hidden;
+    font-size:32px; overflow:hidden;
   }
   .veh-info { flex:1; min-width:0; }
   .veh-info strong { display:block; font-size:16px; letter-spacing:.02em; color:#fff; }
@@ -279,36 +283,36 @@
     padding:3px 8px; border-radius:999px;
     background:var(--glass-strong); color:#fff;
   }
-  .chip.alerte-chip { background:#3b1f10; color:#fdba74; border:1px solid var(--orange); }
-  .chip.ok-chip { background:#0c2f24; color:#86efac; border:1px solid var(--vert); }
+  .chip.alerte-chip { background:#091f44; color:#fed7aa; border:1.5px solid var(--orange); }
+  .chip.ok-chip { background:#091f44; color:#bbf7d0; border:1.5px solid var(--vert); }
   .trajet-right { flex:none; text-align:right; padding-left:10px; border-left:1px solid var(--glass-border); min-width:78px; }
   .trajet-km { font-size:18px; font-weight:800; line-height:1.1; color:#fff; }
   .trajet-km-unit { font-size:10px; color:var(--gris); text-transform:uppercase; }
   .trajet-diff { font-size:12px; font-weight:800; color:#fdba74; margin-top:2px; }
 
-  /* Tuiles équipements & consommables */
+  /* Tuiles équipements & consommables — fond net + bordure franche */
   .grille-conso { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
   .tuile-conso {
-    background:var(--glass-strong);
-    border:1.5px solid var(--glass-border);
+    background:#091f44;
+    border:2px solid var(--glass-border);
     border-radius:14px;
     padding:12px 10px;
     display:flex; flex-direction:column; justify-content:space-between; gap:6px;
   }
-  .tuile-conso.perime { border-color:var(--rouge); background:#3b151e; }
-  .tuile-conso.bientot { border-color:var(--orange); background:#3b1f10; }
-  .tuile-conso.ok { border-color:var(--vert); background:#0c2f24; }
+  .tuile-conso.perime { border-color:var(--rouge); background:#091f44; }
+  .tuile-conso.bientot { border-color:var(--orange); background:#091f44; }
+  .tuile-conso.ok { border-color:var(--vert); background:#091f44; }
   .tuile-conso .conso-badge {
     display:inline-block; align-self:flex-start;
     font-size:10px; font-weight:800; text-transform:uppercase;
     padding:2px 8px; border-radius:999px;
-    background:rgba(0,0,0,0.45); color:#fff;
+    background:rgba(255,255,255,0.2); color:#fff;
   }
-  .tuile-conso.perime .conso-badge { color:#fca5a5; }
-  .tuile-conso.bientot .conso-badge { color:#fdba74; }
-  .tuile-conso.ok .conso-badge { color:#86efac; }
+  .tuile-conso.perime .conso-badge { background:var(--rouge); color:#fff; }
+  .tuile-conso.bientot .conso-badge { background:var(--orange); color:#fff; }
+  .tuile-conso.ok .conso-badge { background:var(--vert); color:#042411; }
   .tuile-conso .conso-nom { font-size:14px; font-weight:800; line-height:1.25; color:#fff; }
-  .tuile-conso .conso-date { font-size:12px; color:#f1f5f9; font-weight:600; }
+  .tuile-conso .conso-date { font-size:12px; color:#ffffff; font-weight:700; }
   .tuile-conso button.mini {
     margin:2px 0 0; padding:7px; font-size:12px; border-radius:9px;
     background:rgba(255,255,255,0.20); color:#fff; border:1px solid var(--glass-border);
@@ -519,6 +523,7 @@ function creerLogo() {
   return wrap;
 }
 
+/* Compression en PNG pour conserver la transparence des images détourées */
 function compresserImage(file, maxDim, callback) {
   var reader = new FileReader();
   reader.onload = function (ev) {
@@ -530,8 +535,10 @@ function compresserImage(file, maxDim, callback) {
       var canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = h;
       var ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
       ctx.drawImage(img, 0, 0, w, h);
-      callback(canvas.toDataURL('image/jpeg', 0.8), 'image/jpeg', file.name || 'photo.jpg');
+      var nomPng = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.png';
+      callback(canvas.toDataURL('image/png'), 'image/png', nomPng);
     };
     img.src = ev.target.result;
   };
@@ -894,10 +901,30 @@ function vueProfil() {
   bouton(zone, 'Se déconnecter', deconnecter, 'incident');
 }
 
-/* Helper bloc upload photo admin */
+/* Helper cadres CT & Révision réutilisable */
+function creerCadresEcheances(v) {
+  var eg = el('div', undefined, 'echeances-grid');
+
+  var boxCT = el('div', undefined, 'ech-box ' + (v.prochainCTStatut || ''));
+  boxCT.appendChild(el('small', 'CT'));
+  boxCT.appendChild(el('strong', v.prochainCTAff || 'Non renseigné'));
+  eg.appendChild(boxCT);
+
+  var boxRev = el('div', undefined, 'ech-box ' + (v.prochaineRevStatut || ''));
+  boxRev.appendChild(el('small', 'Révision'));
+  var revTxt = [];
+  if (v.prochaineRevDateAff) revTxt.push(v.prochaineRevDateAff);
+  if (v.prochaineRevKm !== null) revTxt.push(v.prochaineRevKm + ' km');
+  boxRev.appendChild(el('strong', revTxt.length ? revTxt.join(' • ') : 'Non renseigné'));
+  eg.appendChild(boxRev);
+
+  return eg;
+}
+
+/* Helper bloc upload photo admin (PNG transparents) */
 function ajouterBlocPhoto(parent, urlActuelle, actionMaj, idItem) {
   var cPh = carte();
-  cPh.appendChild(el('h2', '📷 Photo personnalisée'));
+  cPh.appendChild(el('h2', '📷 Photo personnalisée (PNG détouré accepté)'));
   if (urlActuelle) {
     var img = el('img', undefined, 'fiche-photo');
     img.src = urlActuelle;
@@ -911,7 +938,7 @@ function ajouterBlocPhoto(parent, urlActuelle, actionMaj, idItem) {
   inp.onchange = function () {
     var f = inp.files && inp.files[0];
     if (!f) return;
-    compresserImage(f, 360, function (b64, mime, nom) {
+    compresserImage(f, 380, function (b64, mime, nom) {
       envoyer(actionMaj, { id: idItem, base64: b64, mimeType: mime, nom: nom }, function () {
         message('Photo enregistrée.');
       });
@@ -926,7 +953,7 @@ function ajouterBlocPhoto(parent, urlActuelle, actionMaj, idItem) {
   cPh.appendChild(acts);
 }
 
-/* VÉHICULES (avec CT, Révision et Photo) */
+/* VÉHICULES (CT & Révision hyper visibles dès la liste + photo détourée) */
 function carnet() {
   var vChoisi = (etat.vehicules || []).filter(function (v) { return v.id === ouvert; })[0];
 
@@ -939,6 +966,7 @@ function carnet() {
       card.type = 'button';
       card.onclick = function () { ouvert = v.id; dessiner(); window.scrollTo(0, 0); };
 
+      var top = el('div', undefined, 'veh-top');
       var ico = el('div', undefined, 'veh-ico');
       if (v.image) {
         var img = el('img'); img.src = v.image; img.alt = v.nom;
@@ -946,13 +974,13 @@ function carnet() {
       } else {
         ico.textContent = '🚑';
       }
-      card.appendChild(ico);
+      top.appendChild(ico);
 
       var info = el('div', undefined, 'veh-info');
       info.appendChild(el('strong', v.nom));
       if (v.immat) info.appendChild(el('small', v.immat));
       if (nbAno) info.appendChild(el('small', '⚠ ' + nbAno + ' anomalie(s)', 'alerte'));
-      card.appendChild(info);
+      top.appendChild(info);
 
       var right = el('div', undefined, 'veh-right');
       right.appendChild(el('div', (v.km ? v.km + ' km' : '— km'), 'km-pill'));
@@ -965,7 +993,11 @@ function carnet() {
       fw.appendChild(bar);
       fw.appendChild(el('span', pct ? pct + '%' : '—'));
       right.appendChild(fw);
-      card.appendChild(right);
+      top.appendChild(right);
+      card.appendChild(top);
+
+      /* Cadres CT & Révision visibles directement sur la tuile véhicule */
+      card.appendChild(creerCadresEcheances(v));
       zone.appendChild(card);
     });
     return;
@@ -980,22 +1012,7 @@ function carnet() {
   }
   cInfo.appendChild(el('h2', vChoisi.nom + (vChoisi.immat ? ' (' + vChoisi.immat + ')' : '')));
   cInfo.appendChild(el('p', 'Km : ' + (vChoisi.km || '—') + (vChoisi.essence ? ' • Essence : ' + vChoisi.essence : ''), 'gris'));
-
-  /* Échéances permanentes CT & Révision */
-  var eg = el('div', undefined, 'echeances-grid');
-  var boxCT = el('div', undefined, 'ech-box ' + (vChoisi.prochainCTStatut || ''));
-  boxCT.appendChild(el('small', 'Prochain CT'));
-  boxCT.appendChild(el('strong', vChoisi.prochainCTAff || 'Non renseigné'));
-  eg.appendChild(boxCT);
-
-  var boxRev = el('div', undefined, 'ech-box ' + (vChoisi.prochaineRevStatut || ''));
-  boxRev.appendChild(el('small', 'Prochaine révision'));
-  var revTxt = [];
-  if (vChoisi.prochaineRevDateAff) revTxt.push(vChoisi.prochaineRevDateAff);
-  if (vChoisi.prochaineRevKm !== null) revTxt.push(vChoisi.prochaineRevKm + ' km');
-  boxRev.appendChild(el('strong', revTxt.length ? revTxt.join(' / ') : 'Non renseigné'));
-  eg.appendChild(boxRev);
-  cInfo.appendChild(eg);
+  cInfo.appendChild(creerCadresEcheances(vChoisi));
 
   (etat.anomalies || []).filter(function (a) { return a.vehicule === vChoisi.nom; }).forEach(function (a) {
     var l = el('div', undefined, 'ligne');
@@ -1046,7 +1063,6 @@ function carnet() {
     });
   }
 
-  /* Édition admin des échéances CT / Révision & photo du véhicule */
   if (etat.moi.admin) {
     var cEch = carte();
     cEch.appendChild(el('h2', '🛠️ Régler CT & Révision'));
@@ -1228,7 +1244,7 @@ function creerTuileEquipement(e, type, icoType) {
   return b;
 }
 
-/* ÉLECTRONIQUE & KITS (regroupés par lot pour les kits + catégorie + photo + prochaine péremption) */
+/* ÉLECTRONIQUE & KITS (regroupés par lot + catégorie + photo détourée + prochaine péremption) */
 function equipements(type) {
   var mot = type === 'kit' ? 'kit' : 'matériel électronique';
   var icoType = type === 'kit' ? '🧰' : '🔋';
@@ -1239,7 +1255,6 @@ function equipements(type) {
     zone.appendChild(el('h2', type === 'kit' ? 'Kits' : 'Électronique'));
 
     if (type === 'kit') {
-      // Regroupement par lot
       var groupes = {};
       var ordreLots = [];
       (etat.lots || []).forEach(function (l) {
@@ -1362,7 +1377,6 @@ function equipements(type) {
     });
   }
 
-  /* Gestion admin : Catégorie & Affectation lot pour un kit */
   if (etat.moi.admin && type === 'kit') {
     var cCat = carte();
     cCat.appendChild(el('h2', '🏷️ Catégorie du kit'));
@@ -1574,7 +1588,7 @@ function listeIncidents() {
   }
 }
 
-/* LOTS / INVENTAIRES en tuiles carrées avec gestion admin ergonomique */
+/* LOTS / INVENTAIRES en tuiles carrées avec images détourées + gestion admin */
 function ranger(materiel) {
   var hauts = [], chemins = [];
   materiel.forEach(function (m) {
@@ -1603,7 +1617,13 @@ function lots() {
       var t = el('div', undefined, 'tuile-lot ' + cls);
       t.onclick = function () { ouvert = l.id; completion = false; dessiner(); window.scrollTo(0, 0); };
 
-      t.appendChild(el('div', cls === 'complet' ? '✅' : cls === 'manquant' ? '⚠️' : '📦', 'lot-ico'));
+      if (l.image) {
+        var imgL = el('img', undefined, 'lot-thumb');
+        imgL.src = l.image; imgL.alt = l.nom;
+        t.appendChild(imgL);
+      } else {
+        t.appendChild(el('div', cls === 'complet' ? '✅' : cls === 'manquant' ? '⚠️' : '📦', 'lot-ico'));
+      }
       t.appendChild(el('div', l.nom, 'lot-nom'));
       t.appendChild(el('div', d ? d.etat + ' • ' + (d.date ? d.date.split(' ')[0] : '') : 'Jamais contrôlé', 'lot-etat'));
       t.appendChild(el('div', l.materiel.length + ' réf.', 'lot-ref'));
@@ -1636,6 +1656,11 @@ function lots() {
 
   boutonRetour(zone, '← Retour aux lots', function () { ouvert = null; dessiner(); });
   var c = carte(), saisies = {};
+  if (lot.image) {
+    var imgLF = el('img', undefined, 'fiche-photo');
+    imgLF.src = lot.image; imgLF.alt = lot.nom;
+    c.appendChild(imgLF);
+  }
   c.appendChild(el('h2', lot.nom));
   var niveaux = [], pile = [c];
   ranger(completion ? lot.aCompleter : lot.materiel).forEach(function (m) {
@@ -1671,7 +1696,7 @@ function lots() {
     });
   }
 
-  /* ---- GESTION ADMIN : AJOUT DE MATÉRIEL EN ARBORESCENCE ---- */
+  /* ---- GESTION ADMIN : AJOUT DE MATÉRIEL & PHOTO DU LOT ---- */
   if (etat.moi.admin && !completion) {
     var cMat = carte();
     cMat.appendChild(el('h2', '➕ Ajouter du matériel dans ce lot'));
@@ -1751,6 +1776,8 @@ function lots() {
         message('Ajouté dans ' + (dest || 'la racine du lot') + '.');
       }, this);
     });
+
+    ajouterBlocPhoto(zone, lot.image, 'majImageLot', lot.id);
 
     supprimer(zone, 'Supprimer ce lot', 'retirerLot', { id: lot.id }, function () {
       ouvert = null;
