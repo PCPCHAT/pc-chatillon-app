@@ -95,7 +95,7 @@
   .profil-role.admin { background:#7c2d12; color:#fed7aa; }
   .profil-role.chauffeur { background:#0c4a6e; color:#bae6fd; }
 
-  /* Bouton retour du header propre et discret (ne coupe plus le titre) */
+  /* Bouton retour du header propre et discret */
   header #precedent {
     width:36px; height:36px; flex:none; margin:0; padding:0;
     background:rgba(255,255,255,0.12);
@@ -155,7 +155,67 @@
     margin:4px auto 10px; display:block;
   }
 
-  /* Cadre allongé de péremption (commun à tous les modules) */
+  /* Interrupteur ON/OFF */
+  .toggle-row {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin-top:12px; padding:10px 12px;
+    background:#091f44; border:1.5px solid var(--glass-border); border-radius:12px;
+  }
+  .toggle-row span { font-size:14px; font-weight:700; color:#fff; }
+  .switch {
+    position:relative; display:inline-block; width:48px; height:26px; flex:none; margin:0;
+  }
+  .switch input { opacity:0; width:0; height:0; margin:0; }
+  .slider-switch {
+    position:absolute; cursor:pointer; inset:0;
+    background:rgba(255,255,255,0.22); border-radius:999px; transition:.2s;
+  }
+  .slider-switch:before {
+    position:absolute; content:""; height:20px; width:20px; left:3px; bottom:3px;
+    background:#fff; border-radius:50%; transition:.2s;
+  }
+  .switch input:checked + .slider-switch { background:var(--vert); }
+  .switch input:checked + .slider-switch:before { transform:translateX(22px); }
+
+  /* Case dernier contrôle périodique */
+  .ctrl-box {
+    margin-top:6px; padding:5px 9px; border-radius:8px;
+    background:#0b234d; border:1px solid rgba(147,197,253,0.45);
+    font-size:11px; font-weight:700; color:#dbeafe; text-align:center;
+  }
+
+  /* Design modernisé Signalement d'incident */
+  .inc-hero {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 14px; margin-bottom:14px;
+    background:linear-gradient(135deg, rgba(242,107,29,0.22), rgba(14,42,87,0.9));
+    border:1.5px solid rgba(242,107,29,0.55); border-radius:14px;
+  }
+  .inc-hero .inc-ico { font-size:28px; line-height:1; }
+  .inc-hero strong { display:block; font-size:16px; color:#fff; }
+  .inc-hero small { display:block; font-size:12px; color:var(--gris); }
+  .inc-step {
+    background:#091f44; border:1px solid rgba(255,255,255,0.18);
+    border-radius:14px; padding:12px; margin-bottom:12px;
+  }
+  .inc-step-title {
+    font-size:12px; font-weight:800; color:#fdba74;
+    text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px;
+  }
+  .inc-step > label { margin-top:0; }
+  .photo-drop {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:14px; border:1.5px dashed rgba(255,255,255,0.4);
+    border-radius:12px; background:rgba(255,255,255,0.06);
+    color:#fff; font-weight:700; font-size:14px; cursor:pointer;
+    margin-top:4px;
+  }
+  .photo-preview {
+    max-height:120px; max-width:100%; border-radius:10px;
+    display:block; margin:10px auto 0; object-fit:contain;
+  }
+
+  /* Cadre allongé de péremption */
   .badge-peremption {
     display:block;
     width:100%;
@@ -170,21 +230,9 @@
     color:#fff;
     border:1px solid rgba(255,255,255,0.28);
   }
-  .badge-peremption.ok {
-    background:#16a34a;
-    color:#ffffff;
-    border-color:#86efac;
-  }
-  .badge-peremption.bientot {
-    background:#ea580c;
-    color:#ffffff;
-    border-color:#fdba74;
-  }
-  .badge-peremption.perime {
-    background:#dc2626;
-    color:#ffffff;
-    border-color:#fca5a5;
-  }
+  .badge-peremption.ok { background:#16a34a; color:#ffffff; border-color:#86efac; }
+  .badge-peremption.bientot { background:#ea580c; color:#ffffff; border-color:#fdba74; }
+  .badge-peremption.perime { background:#dc2626; color:#ffffff; border-color:#fca5a5; }
 
   /* Groupe de kits enfermé dans un cadre Lot bien visible */
   .lot-groupe {
@@ -213,7 +261,7 @@
   .lot-groupe .tuiles { margin-bottom:0; }
   .lot-groupe .tuiles button { background:#091f44; }
 
-  /* Grille de tuiles (accueil + équipements + kits) */
+  /* Grille de tuiles */
   .tuiles { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:12px; }
   .tuiles button {
     position:relative; margin:0; min-height:132px;
@@ -297,7 +345,7 @@
     background:var(--orange); color:#fff; width:100%;
   }
 
-  /* Cartes véhicules avec photo agrandie */
+  /* Cartes véhicules */
   .veh-card {
     width:100%; margin:0 0 12px; padding:14px;
     background:var(--glass);
@@ -332,7 +380,7 @@
   .fuel-fill.mid { background:var(--jaune); }
   .fuel-fill.low { background:var(--rouge); }
 
-  /* Cartes historique / trajets condensées */
+  /* Cartes historique / trajets */
   .trajet-card {
     background:var(--glass);
     border:1px solid var(--glass-border);
@@ -377,7 +425,7 @@
     background:rgba(255,255,255,0.22); color:#fff; border:1px solid var(--glass-border);
   }
 
-  /* Alertes modernes (tiroir cloche) */
+  /* Alertes */
   .alerte-row {
     width:100%; margin:0 0 8px; padding:11px 12px;
     background:var(--glass-strong);
@@ -497,8 +545,9 @@
   }
   .palette-couleurs button.choisi { border-color:#fff !important; box-shadow:0 0 0 2px #04122b, 0 0 8px #fff; }
 
-  /* Thèmes de couleurs des pochettes / sous-découpages */
- 
+  /* 8 thèmes de couleurs des pochettes / sous-découpages */
+  .boite.col-bleu { border-color:#38bdf8; background:#0c234d; }
+  .boite.col-bleu > .titre { background:#0284c7; }
   .boite.col-bleu-protec { border-color:#60a5fa; background:#081a38; }
   .boite.col-bleu-protec > .titre { background:#0a2e63; }
   .boite.col-orange { border-color:#f26b1d; background:#1c1d2e; }
@@ -513,9 +562,6 @@
   .boite.col-rouge > .titre { background:#b91c1c; }
   .boite.col-noir { border-color:#94a3b8; background:#0b0f17; }
   .boite.col-noir > .titre { background:#1e293b; }
-  .boite.col-bleu { border-color:#38bdf8; background:#0c234d; }
-  .boite.col-bleu > .titre { background:#0284c7; }
-
 
   .conso { border-top:1px solid var(--glass-border); padding-bottom:10px; }
   .conso .ligne { border-top:0; }
@@ -772,6 +818,7 @@ function alertes(type) {
   var res = [];
   (etat.equipements || []).forEach(function (e) {
     if (type && e.type !== type) return;
+    if (e.type === 'electronique' && e.aPeremption === false) return;
     (e.consommables || []).forEach(function (c) { if (c.statut !== 'ok') res.push({ e: e, c: c }); });
   });
   return res.sort(function (a, b) { return a.c.date.localeCompare(b.c.date); });
@@ -791,7 +838,6 @@ function pire(consommables) {
   return s.indexOf('perime') >= 0 ? 'perime' : s.indexOf('bientot') >= 0 ? 'bientot' : s.length ? 'ok' : 'vide';
 }
 
-/* Helper cadre long de péremption */
 function badgePeremption(dateAff, statut, prefix) {
   var st = statut || 'ok';
   var txt = (prefix || (st === 'perime' ? 'Périmé : ' : st === 'bientot' ? 'Bientôt : ' : 'Exp. : ')) + dateAff;
@@ -949,7 +995,7 @@ function accueil() {
   });
 }
 
-/* PAGE ALERTES (cloche) avec cadres de péremption longs */
+/* PAGE ALERTES */
 function vueAlertes() {
   var al = alertes();
   var ent = entretiensUrgents();
@@ -1333,7 +1379,7 @@ function entretien() {
 function creerTuileEquipement(e, type, icoType) {
   var st = pire(e.consommables);
   var nb = (e.consommables || []).filter(function (k) { return k.statut !== 'ok'; }).length;
-  var cls = st === 'perime' ? 'bord-rouge' : st === 'bientot' ? 'bord-orange' : st === 'ok' ? 'bord-vert' : '';
+  var cls = (type === 'electronique' && e.aPeremption === false) ? '' : (st === 'perime' ? 'bord-rouge' : st === 'bientot' ? 'bord-orange' : st === 'ok' ? 'bord-vert' : '');
   var b = el('button', undefined, cls); b.type = 'button';
   b.onclick = function () { ouvert = e.id; editConsoId = null; dessiner(); window.scrollTo(0, 0); };
 
@@ -1354,11 +1400,18 @@ function creerTuileEquipement(e, type, icoType) {
   }
   txt.appendChild(badges);
 
-  if (e.prochainePeremptionAff) {
+  if (type === 'electronique' && e.aPeremption === false) {
+    // Pas de péremption gérée pour cet appareil
+  } else if (e.prochainePeremptionAff) {
     txt.appendChild(badgePeremption(e.prochainePeremptionAff, e.prochainePeremptionStatut));
   } else {
     txt.appendChild(el('small', nb ? nb + ' alerte(s)' : e.consommables.length + ' élément(s)', ''));
   }
+
+  if (type === 'electronique' && e.dernierControleAff) {
+    txt.appendChild(el('div', 'Dernier contrôle : ' + e.dernierControleAff, 'ctrl-box'));
+  }
+
   b.appendChild(txt);
   return b;
 }
@@ -1422,6 +1475,21 @@ function equipements(type) {
       var nouveau = champ(a, 'Nom', 'texte');
       var idLotNew = '';
       var catKitNew = '';
+      var aPerempNew = true;
+      var inpCtrlNew = null;
+
+      if (type === 'electronique') {
+        var trNew = el('div', undefined, 'toggle-row');
+        trNew.appendChild(el('span', 'Gérer les péremptions'));
+        var swNew = el('label', undefined, 'switch');
+        var chkNew = el('input'); chkNew.type = 'checkbox'; chkNew.checked = true;
+        chkNew.onchange = function () { aPerempNew = chkNew.checked; };
+        swNew.appendChild(chkNew);
+        swNew.appendChild(el('span', undefined, 'slider-switch'));
+        trNew.appendChild(swNew);
+        a.appendChild(trNew);
+        inpCtrlNew = champDate(a, 'Dernier contrôle périodique (facultatif)');
+      }
 
       if (type === 'kit') {
         a.appendChild(el('label', 'Catégorie de kit'));
@@ -1462,7 +1530,14 @@ function equipements(type) {
 
       bouton(a, 'Ajouter', function () {
         if (!nouveau.value.trim()) { message('Entrez un nom.'); return; }
-        envoyer('ajouterEquipement', { type: type, nom: nouveau.value.trim(), idLot: idLotNew, categorieKit: catKitNew }, function () { message('Ajouté.'); }, this);
+        envoyer('ajouterEquipement', {
+          type: type,
+          nom: nouveau.value.trim(),
+          idLot: idLotNew,
+          categorieKit: catKitNew,
+          aPeremption: aPerempNew,
+          dernierControle: inpCtrlNew ? inpCtrlNew.value : ''
+        }, function () { message('Ajouté.'); }, this);
       });
     }
     return;
@@ -1480,26 +1555,59 @@ function equipements(type) {
   if (type === 'kit' && choisi.categorieKit) infosEq.push('Catégorie : ' + choisi.categorieKit);
   if (type === 'kit' && choisi.lotNom) infosEq.push('Lot : ' + choisi.lotNom);
   if (infosEq.length) c.appendChild(el('p', infosEq.join(' • '), 'gris'));
-  if (choisi.prochainePeremptionAff) {
-    c.appendChild(badgePeremption(choisi.prochainePeremptionAff, choisi.prochainePeremptionStatut, 'Prochaine péremption : '));
+
+  if (type === 'electronique' && choisi.dernierControleAff) {
+    c.appendChild(el('div', 'Dernier contrôle périodique : ' + choisi.dernierControleAff, 'ctrl-box'));
   }
 
-  if (!(choisi.consommables || []).length) {
-    c.appendChild(el('p', 'Aucun consommable.', 'gris'));
+  if (choisi.aPeremption !== false) {
+    if (choisi.prochainePeremptionAff) {
+      c.appendChild(badgePeremption(choisi.prochainePeremptionAff, choisi.prochainePeremptionStatut, 'Prochaine péremption : '));
+    }
+    if (!(choisi.consommables || []).length) {
+      c.appendChild(el('p', 'Aucun consommable.', 'gris'));
+    } else {
+      var g = el('div', undefined, 'grille-conso');
+      c.appendChild(g);
+      choisi.consommables.forEach(function (k) {
+        var t = el('div', undefined, 'tuile-conso ' + k.statut);
+        t.appendChild(el('div', k.nom, 'conso-nom'));
+        t.appendChild(badgePeremption(k.affichage, k.statut));
+        if (etat.moi.admin) {
+          bouton(t, editConsoId === k.id ? 'Fermer' : 'Modifier', function () {
+            editConsoId = (editConsoId === k.id ? null : k.id); dessiner();
+          }, 'mini');
+        }
+        g.appendChild(t);
+      });
+    }
   } else {
-    var g = el('div', undefined, 'grille-conso');
-    c.appendChild(g);
-    choisi.consommables.forEach(function (k) {
-      var t = el('div', undefined, 'tuile-conso ' + k.statut);
-      t.appendChild(el('div', k.nom, 'conso-nom'));
-      t.appendChild(badgePeremption(k.affichage, k.statut));
-      if (etat.moi.admin) {
-        bouton(t, editConsoId === k.id ? 'Fermer' : 'Modifier', function () {
-          editConsoId = (editConsoId === k.id ? null : k.id); dessiner();
-        }, 'mini');
-      }
-      g.appendChild(t);
-    });
+    c.appendChild(el('p', 'Suivi de péremption désactivé pour cet appareil.', 'gris'));
+  }
+
+  if (etat.moi.admin && type === 'electronique') {
+    var cParam = carte();
+    cParam.appendChild(el('h2', '⚙️ Paramètres de l\'appareil'));
+    var tr = el('div', undefined, 'toggle-row');
+    tr.appendChild(el('span', 'Cet appareil a des péremptions'));
+    var sw = el('label', undefined, 'switch');
+    var chk = el('input'); chk.type = 'checkbox'; chk.checked = (choisi.aPeremption !== false);
+    chk.onchange = function () {
+      envoyer('majParamsElectronique', { id: choisi.id, aPeremption: chk.checked }, function () {
+        message(chk.checked ? 'Péremptions activées.' : 'Péremptions désactivées.');
+      });
+    };
+    sw.appendChild(chk);
+    sw.appendChild(el('span', undefined, 'slider-switch'));
+    tr.appendChild(sw);
+    cParam.appendChild(tr);
+
+    var dCtrl = champDate(cParam, 'Date du dernier contrôle périodique', choisi.dernierControle || '');
+    bouton(cParam, 'Enregistrer la date de contrôle', function () {
+      envoyer('majParamsElectronique', { id: choisi.id, dernierControle: dCtrl.value }, function () {
+        message('Date de contrôle enregistrée.');
+      }, this);
+    }, 'second');
   }
 
   if (etat.moi.admin && type === 'kit') {
@@ -1548,32 +1656,39 @@ function equipements(type) {
     }
   }
   if (etat.moi.admin) {
-    var a2 = carte();
-    a2.appendChild(el('h2', 'Ajouter un consommable'));
-    var nom = champ(a2, 'Nom', 'texte'), date = champDate(a2, 'Date de péremption');
-    bouton(a2, 'Ajouter', function () { envoyer('ajouterConsommable', { equipement: choisi.id, nom: nom.value, date: date.value }, null, this); });
-
+    if (choisi.aPeremption !== false) {
+      var a2 = carte();
+      a2.appendChild(el('h2', 'Ajouter un consommable'));
+      var nom = champ(a2, 'Nom', 'texte'), date = champDate(a2, 'Date de péremption');
+      bouton(a2, 'Ajouter', function () { envoyer('ajouterConsommable', { equipement: choisi.id, nom: nom.value, date: date.value }, null, this); });
+    }
     ajouterBlocPhoto(zone, choisi.image, 'majImageEquipement', choisi.id);
     supprimer(zone, 'Supprimer ce ' + mot, 'retirerEquipement', { id: choisi.id }, function () { ouvert = null; });
   }
 }
 
-/* INCIDENTS */
+/* INCIDENTS (design modernisé) */
 function incident() {
-  var c = carte();
-  c.appendChild(el('h2', 'Signaler un incident'));
-  c.appendChild(el('p', 'Un e-mail sera envoyé automatiquement à tech@protectioncivile-chatillon.org.', 'gris'));
+  var hero = el('div', undefined, 'inc-hero');
+  hero.appendChild(el('span', '⚠️', 'inc-ico'));
+  var hTxt = el('div');
+  hTxt.appendChild(el('strong', 'Signaler un incident'));
+  hTxt.appendChild(el('small', 'Transmission immédiate à tech@protectioncivile-chatillon.org'));
+  hero.appendChild(hTxt);
+  zone.appendChild(hero);
 
   var catVal = '';
   var elemVal = '';
   var actVal = '';
 
-  c.appendChild(el('label', 'Catégorie'));
+  /* Étape 1 : Catégorie + élément */
+  var s1 = el('div', undefined, 'inc-step');
+  s1.appendChild(el('div', '1. Catégorie concernée', 'inc-step-title'));
   var zCat = el('div', undefined, 'groupe-boutons');
-  c.appendChild(zCat);
-
+  s1.appendChild(zCat);
   var zElemWrap = el('div');
-  c.appendChild(zElemWrap);
+  s1.appendChild(zElemWrap);
+  zone.appendChild(s1);
 
   function afficherElements(cat) {
     zElemWrap.textContent = '';
@@ -1625,6 +1740,7 @@ function incident() {
       });
     } else {
       var txt = champ(zElemWrap, 'Élément concerné', 'texte');
+      txt.placeholder = 'Précisez le matériel ou le lieu';
       txt.oninput = function () { elemVal = txt.value; };
     }
   }
@@ -1640,11 +1756,13 @@ function incident() {
     zCat.appendChild(b);
   });
 
-  var dateInc = champDate(c, 'Date', new Date().toISOString().slice(0, 10));
-
-  c.appendChild(el('label', 'Activité'));
+  /* Étape 2 : Date & Activité */
+  var s2 = el('div', undefined, 'inc-step');
+  s2.appendChild(el('div', '2. Date & Activité', 'inc-step-title'));
+  var dateInc = champDate(s2, 'Date de l\'incident', new Date().toISOString().slice(0, 10));
+  s2.appendChild(el('label', 'Activité'));
   var zAct = el('div', undefined, 'groupe-boutons');
-  c.appendChild(zAct);
+  s2.appendChild(zAct);
   var activites = (etat.motifs || []).slice();
   if (activites.indexOf('Autre') < 0) activites.push('Autre');
   activites.forEach(function (act) {
@@ -1656,16 +1774,43 @@ function incident() {
     };
     zAct.appendChild(ba);
   });
+  zone.appendChild(s2);
 
-  var desc = champ(c, 'Ce qui s\'est passé', 'long');
-  var lP = el('label', 'Photo (facultatif)'), pi = el('input'); pi.type = 'file'; pi.accept = 'image/*';
-  lP.appendChild(pi); c.appendChild(lP);
+  /* Étape 3 : Description */
+  var s3 = el('div', undefined, 'inc-step');
+  s3.appendChild(el('div', '3. Description du problème', 'inc-step-title'));
+  var desc = champ(s3, 'Ce qui s\'est passé', 'long');
+  desc.rows = 4;
+  desc.placeholder = 'Décrivez la panne, la casse ou l\'anomalie constatée…';
+  zone.appendChild(s3);
+
+  /* Étape 4 : Photo avec aperçu */
+  var s4 = el('div', undefined, 'inc-step');
+  s4.appendChild(el('div', '4. Photo (facultatif)', 'inc-step-title'));
+  var pi = el('input'); pi.type = 'file'; pi.accept = 'image/*'; pi.hidden = true;
+  var drop = el('button', '📷 Ajouter ou prendre une photo', 'photo-drop');
+  drop.type = 'button';
+  drop.onclick = function () { pi.click(); };
+  var preview = el('img', undefined, 'photo-preview');
+  preview.hidden = true;
   var pData = { base64: '', nom: '', type: '' };
   pi.onchange = function () {
     var f = pi.files && pi.files[0]; if (!f) return;
-    var r = new FileReader(); r.onload = function (ev) { pData = { base64: ev.target.result, nom: f.name, type: f.type }; }; r.readAsDataURL(f);
+    var r = new FileReader();
+    r.onload = function (ev) {
+      pData = { base64: ev.target.result, nom: f.name, type: f.type };
+      preview.src = ev.target.result;
+      preview.hidden = false;
+      drop.textContent = '📷 Changer la photo (' + f.name + ')';
+    };
+    r.readAsDataURL(f);
   };
-  bouton(c, 'Envoyer le signalement', function () {
+  s4.appendChild(pi);
+  s4.appendChild(drop);
+  s4.appendChild(preview);
+  zone.appendChild(s4);
+
+  bouton(zone, 'Envoyer le signalement', function () {
     if (!catVal) { message('Choisissez une catégorie.'); return; }
     if (!elemVal.trim()) { message('Sélectionnez ou précisez l\'élément concerné.'); return; }
     if (!actVal) { message('Choisissez une activité.'); return; }
@@ -2013,5 +2158,3 @@ else dessiner();
 </script>
 </body>
 </html>
-
-
