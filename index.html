@@ -155,6 +155,29 @@
     margin:4px auto 10px; display:block;
   }
 
+  /* Cartes entretiens réalisés */
+  .ent-fait-card {
+    background:#091f44;
+    border:1.5px solid rgba(34,197,94,0.45);
+    border-left:5px solid var(--vert);
+    border-radius:12px;
+    padding:11px 12px;
+    margin-bottom:8px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .ent-fait-left { flex:1; min-width:0; }
+  .ent-fait-left strong { display:block; font-size:14px; color:#fff; margin-bottom:2px; }
+  .ent-fait-left small { display:block; font-size:12px; color:var(--gris); }
+  .ent-fait-right { flex:none; text-align:right; }
+  .ent-fait-badge {
+    display:inline-block; padding:2px 8px; border-radius:999px;
+    background:#14532d; color:#86efac;
+    font-size:10px; font-weight:800; text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .ent-fait-date { display:block; font-size:12px; font-weight:700; color:#fff; }
+  .ent-fait-km { display:block; font-size:11px; font-weight:700; color:#fdba74; margin-top:2px; }
+
   /* Interrupteur ON/OFF */
   .toggle-row {
     display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -191,9 +214,8 @@
     background:linear-gradient(135deg, rgba(242,107,29,0.22), rgba(14,42,87,0.9));
     border:1.5px solid rgba(242,107,29,0.55); border-radius:14px;
   }
-  .inc-hero .inc-ico { font-size:28px; line-height:1; }
   .inc-hero strong { display:block; font-size:16px; color:#fff; }
-  .inc-hero small { display:block; font-size:12px; color:var(--gris); }
+  .inc-hero small { display:block; font-size:12px; color:var(--gris); white-space:pre-line; }
   .inc-step {
     background:#091f44; border:1px solid rgba(255,255,255,0.18);
     border-radius:14px; padding:12px; margin-bottom:12px;
@@ -802,10 +824,17 @@ function initiales(nom) {
   return ((p[0] ? p[0][0] : '') + (p[1] ? p[1][0] : '')).toUpperCase() || '?';
 }
 function fuelPct(essence) {
-  if (essence === 'Plein') return 100;
-  if (essence === '3/4') return 75;
-  if (essence === '1/2') return 50;
-  if (essence === '1/4') return 25;
+  var s = String(essence || '').trim().toLowerCase().replace(',', '.');
+  if (!s) return 0;
+  if (s === 'plein' || s === 'full' || s === '1' || s === '100' || s === '100%' || s === '4/4') return 100;
+  if (s === '3/4' || s === '0.75' || s === '75' || s === '75%' || s.indexOf('3/4') >= 0) return 75;
+  if (s === '1/2' || s === '0.5' || s === '50' || s === '50%' || s.indexOf('1/2') >= 0) return 50;
+  if (s === '1/4' || s === '0.25' || s === '25' || s === '25%' || s.indexOf('1/4') >= 0) return 25;
+  var n = parseFloat(s);
+  if (!isNaN(n)) {
+    if (n > 0 && n <= 1) return Math.round(n * 100);
+    if (n > 1 && n <= 100) return Math.round(n);
+  }
   return 0;
 }
 function fuelClass(pct) {
@@ -1368,9 +1397,20 @@ function entretien() {
     var cFaits = carte();
     cFaits.appendChild(el('h2', 'Réalisés (' + faits.length + ')'));
     faits.forEach(function (e) {
-      var l = el('div', undefined, 'ligne');
-      l.appendChild(el('span', e.intitule + ' — ' + e.vehicule + '\nLe ' + e.dateFait + (e.kmFait !== null ? ' • ' + e.kmFait + ' km' : '')));
-      cFaits.appendChild(l);
+      var card = el('div', undefined, 'ent-fait-card');
+      var left = el('div', undefined, 'ent-fait-left');
+      left.appendChild(el('strong', e.intitule));
+      left.appendChild(el('small', '🚑 ' + e.vehicule + (e.remarque ? ' — ' + e.remarque : '')));
+      card.appendChild(left);
+
+      var right = el('div', undefined, 'ent-fait-right');
+      right.appendChild(el('span', '✓ Fait', 'ent-fait-badge'));
+      right.appendChild(el('span', e.dateFait || '—', 'ent-fait-date'));
+      if (e.kmFait !== null && e.kmFait !== undefined) {
+        right.appendChild(el('span', e.kmFait + ' km', 'ent-fait-km'));
+      }
+      card.appendChild(right);
+      cFaits.appendChild(card);
     });
   }
 }
@@ -1670,10 +1710,9 @@ function equipements(type) {
 /* INCIDENTS (design modernisé) */
 function incident() {
   var hero = el('div', undefined, 'inc-hero');
-  hero.appendChild(el('span', '⚠️', 'inc-ico'));
   var hTxt = el('div');
   hTxt.appendChild(el('strong', 'Signaler un incident'));
-  hTxt.appendChild(el('small', 'Transmission immédiate à tech@protectioncivile-chatillon.org'));
+  hTxt.appendChild(el('small', 'Transmission à tech@protectioncivile-chatillon.org\nCe signalement ne remplace pas un contact du président et/ou du VISU si nécessaire'));
   hero.appendChild(hTxt);
   zone.appendChild(hero);
 
